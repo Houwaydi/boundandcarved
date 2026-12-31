@@ -1,0 +1,38 @@
+ 
+(()=>{
+const el=(t,p={},to)=>{const e=Object.assign(document.createElement(t),p);to&&to.append(e);return e};
+el('style',{textContent:`#quickset{display:flex;flex-direction:column;gap:5px;margin-top:auto;padding:8px 0;width:100%;align-items:center}#rail #quickset button{width:76px;min-height:34px;font-size:11px;padding:4px;border:1px solid var(--line);border-radius:8px;color:var(--thread);background:var(--bg)}@media(max-width:760px){#quickset{display:none}}#pr label{display:inline-flex;flex-direction:column;gap:4px;margin:0 6px}#pr select,#pr input{width:230px;max-width:80vw}#pr{position:fixed;inset:var(--bac-top,56px) 0 0;inset-inline-start:88px;z-index:20;background:var(--bg);color:var(--ink);overflow:auto;padding:18px 18px 90px}#pr nav{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#pr button.on{background:var(--thread);color:var(--bg)}#pr table{border-collapse:collapse;width:100%;max-width:640px}#pr td,#pr th{border:1px solid var(--line);padding:6px 10px;text-align:center}#pr tr[data-n]{cursor:pointer}#pr tr.on{background:var(--line)}#pr svg{max-width:420px;width:100%;display:block;margin:12px 0}select option{background:#142427;color:#ece6d8;font-family:Tahoma,sans-serif}select{font-family:Tahoma,sans-serif}#vm{position:fixed;left:10px;bottom:34px;z-index:100000;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:6px}#vm button{background:var(--card,#142427);color:var(--ink,#ece6d8);border:1px solid var(--thread,#c9a45c);border-radius:20px;padding:8px 14px}@media(max-width:760px){#pr{inset-inline-start:0}#vm{bottom:76px}}`},document.head);
+const S={A:[[841,1189],[594,841],[420,594],[297,420],[210,297],[148,210],[105,148],[74,105],[52,74],[37,52],[26,37]],B:[[1000,1414],[707,1000],[500,707],[353,500],[250,353],[176,250],[125,176],[88,125],[62,88],[44,62],[31,44]]};
+const cm=v=>+(v/10).toFixed(3);
+const opts=(sel,custom)=>Object.entries(S).flatMap(([k,l])=>l.map(([w,h],i)=>`<option value="${w},${h}" ${k+i==sel?'selected':''}>${k}${i} (${cm(w)} × ${cm(h)} سم)</option>`)).join('')+(custom?'<option value="c">مقاس مخصص</option>':'');
+const size=k=>`<label>${k=='s'?'الفرخ اللي عندك':'المقاس المطلوب'} <select id="pr-${k}">${opts(k=='s'?'A3':'A5',1)}</select></label><span id="pr-${k}c" hidden> <input id="pr-${k}w" type="number" min="1" placeholder="العرض سم"> <input id="pr-${k}h" type="number" min="1" placeholder="الطول سم"></span>`;
+const box=el('div',{id:'pr',hidden:true},document.body);
+box.innerHTML=`<h2>حاسبة الورق</h2><p>${size('s')}</p><p>${size('p')}</p><p><label>عايز كام قطعة؟ <input id="pr-q" type="number" min="1" value="10"></label> <label>هامش تهذيب لكل حرف (مم) <input id="pr-m" type="number" min="0" value="0"></label></p><p><label>هتقص بإيه؟ <select id="pr-tool"><option value="t">مقص ورق</option><option value="k">مسطرة وكتر</option><option value="x">من غير مسطرة طويلة: القطر</option></select></label> <label id="pr-cl">طول سلاح المقص (سم) <input id="pr-len" type="number" min="1" value="42"></label></p><div id="pr-o"></div><p id="pr-how"></p>`;
+const $=i=>box.querySelector('#pr-'+i);
+const get=k=>{const v=$(k).value;$(k+'c').hidden=v!='c';return v=='c'?[+$(k+'w').value*10,+$(k+'h').value*10]:v.split(',').map(Number)};
+const calc=()=>{const [W,H]=get('s'),[w,h]=get('p'),m=Math.max(0,+$('m').value),q=Math.max(1,Math.ceil(+$('q').value)||1),o=$('o');
+ if(!(W>0&&H>0&&w>0&&h>0))return o.textContent='اكتب العرض والطول.';
+ const f=[[w,h],[h,w]].map(([a,b])=>({a:a+2*m,b:b+2*m,x:Math.floor(W/(a+2*m)),y:Math.floor(H/(b+2*m))})).sort((p,r)=>r.x*r.y-p.x*p.y)[0],c=f.x*f.y;
+ if(!c)return o.textContent='القطعة أكبر من الفرخ.';
+ let r='';if(c<=400)for(let i=0;i<f.x;i++)for(let j=0;j<f.y;j++)r+=`<rect x="${i*f.a}" y="${j*f.b}" width="${f.a}" height="${f.b}" fill="#c9a45c33" stroke="#c9a45c" stroke-width="${W/200}"/>`;
+ o.innerHTML=`<h3>${c} قطعة من الفرخ الواحد · محتاج ${Math.ceil(q/c)} فرخ</h3><p>على ضلع ${cm(W)} سم: قص كل ${cm(f.a)} سم (${f.x}).<br>على ضلع ${cm(H)} سم: قص كل ${cm(f.b)} سم (${f.y}).<br>الهالك: ${Math.round(100-100*c*f.a*f.b/(W*H))}%</p><svg viewBox="-3 -3 ${W+6} ${H+6}" style="max-height:44vh" direction="ltr"><rect width="${W}" height="${H}" fill="none" stroke="currentColor" stroke-width="${W/200}"/>${r}</svg><p>سمك السلاح مش محسوب. جرّب بفرخ الأول.</p>`};
+const how=()=>{calc();const t=$('tool').value,[W,H]=get('s'),len=+$('len').value*10;$('cl').hidden=t!='t';
+ $('how').textContent=t=='t'?(Math.max(W,H)>len?`انتبه: ضلع الفرخ ${cm(Math.max(W,H))} سم أطول من سلاح المقص. قص القصة اللي طولها أقصر من السلاح الأول. `:'')+'ظبّط المقص على المقاس من عند السلاح، الزق حرف الورقة في حافة الإسناد، قص شرايح بالمقاس الأول وبعدين كل شريحة بالتاني.':t=='k'?'علّم المقاس من صفر المسطرة على الحرفين المتقابلين، وصّل العلامتين بالمسطرة على قاعدة قص، وعدّي بالكتر كذا مرة بخفة.':'القطر بيجيب مركز الورقة بس (للتنصيف): ارسم القطرين بخفة، ومن تقاطعهم ارسم خط موازي للحرف. للمقاسات التانية استخدم المسطرة.'};
+box.oninput=box.onchange=how;const draw=how;
+const views=['ملء الشاشة','تكبير الأداة'];
+const ready=setInterval(()=>{const rail=document.getElementById('rail'),tb=document.getElementById('tb'),dir=document.getElementById('dir');if(!rail||!tb||!dir)return;clearInterval(ready);
+ window.bacCalc=()=>{box.hidden=false;draw()};
+ addEventListener('click',e=>{if(!e.target.closest('#quickset')&&e.target.closest('#rail button,#tb button,#hits button'))box.hidden=true},true);
+ const pane=el('div',{id:'quickset'},rail),q=()=>el('button',{type:'button'},pane),bk=q(),lang=q(),th=q();
+ const label=()=>{const en=document.documentElement.lang=='en',v=[dir.value=='r'?(en?'Book: AR':'كتاب عربي'):(en?'Book: EN':'كتاب إنجليزي'),en?'العربية':'English',en?'Theme':'فاتح/داكن'];[bk,lang,th].forEach((b,i)=>{if(b.textContent!=v[i])b.textContent=v[i]})};
+ bk.onclick=()=>{dir.value=dir.value=='r'?'l':'r';const cd=document.getElementById('cd');if(cd)cd.value='';for(const e of[dir,cd])if(e)for(const t of['input','change'])e.dispatchEvent(new Event(t,{bubbles:true}));label()};
+ lang.onclick=()=>{document.getElementById('lang')?.click();label()};th.onclick=()=>document.getElementById('theme')?.click();
+ label();setInterval(label,500)},200);
+const vm=el('div',{id:'vm',hidden:true},document.body),main=el('button',{type:'button',textContent:'☰ العرض'},vm);
+const find=t=>[...document.querySelectorAll('button')].find(b=>!vm.contains(b)&&b.textContent.trim()==t&&b.getClientRects().length);
+const items=views.map((t,i)=>{const b=el('button',{type:'button',hidden:true,textContent:`${t}  (Shift+${'FG'[i]})`},vm);b.onclick=()=>find(t)?.click();return b});
+const back=el('button',{type:'button',hidden:true,textContent:'رجوع  (Esc)'},vm);back.onclick=()=>document.getElementById('navbk')?.click();
+main.onclick=()=>[...items,back].forEach(b=>b.hidden=!b.hidden);
+addEventListener('keydown',e=>{if(!e.shiftKey||e.ctrlKey||e.altKey||e.target.matches?.('input,textarea,select,[contenteditable]'))return;const t={KeyF:views[0],KeyG:views[1]}[e.code],b=t&&find(t);if(b){e.preventDefault();b.click()}});
+setInterval(()=>{vm.hidden=!views.some(find);const home=document.querySelector('dialog[open]')||document.body;if(vm.parentNode!=home)home.append(vm)},400);
+})();

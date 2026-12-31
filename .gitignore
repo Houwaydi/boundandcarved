@@ -1,0 +1,5 @@
+# Generated Windows desktop staging/build output
+/desktop-dist/
+/src-tauri/target/
+
+portable/data/

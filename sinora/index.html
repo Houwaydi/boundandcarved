@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SINORA</title>
+<link rel="stylesheet" href="app/ui.css">
+</head>
+<body data-view="preview">
+<header id="top"></header>
+<main>
+ <aside id="left"></aside>
+ <div class="split v" id="lsplit"></div>
+ <section id="center">
+  <div id="viewsw"></div>
+  <div id="viewer"></div>
+  <div id="studio"></div>
+ </section>
+ <div class="split v" id="rsplit"></div>
+ <aside id="right"></aside>
+</main>
+<div class="split h" id="hsplit"></div>
+<section id="bottom">
+ <div id="tools"></div>
+ <div id="tl" dir="ltr"></div>
+ <div id="hint"></div>
+</section>
+<aside id="notes"></aside>
+<div id="toast" role="status"></div>
+<div id="dropmsg"></div>
+<input id="files" type="file" multiple accept="video/*,audio/*,image/*" hidden>
+<input id="srt" type="file" accept=".srt" hidden>
+<input id="proj" type="file" accept=".sinora" hidden>
+<script src="app/lock.js"></script>
+<script src="app/core.js"></script>
+<script src="app/audio.js"></script>
+<script src="app/video.js"></script>
+<script src="app/timeline.js"></script>
+<script src="app/encode.js"></script>
+<script src="app/ui.js"></script>
+</body>
+</html>

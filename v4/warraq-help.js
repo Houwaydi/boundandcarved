@@ -1,0 +1,24 @@
+ 
+(function run(n){const box=document.getElementById('mq');if(!box||!box.querySelector('#mqs')){if(n<400)setTimeout(run,25,n+1);return}
+const en=()=>document.documentElement.lang=='en',el=(t,p,to)=>{const e=Object.assign(document.createElement(t),p);to&&to.append(e);return e};
+const R={'طلب إجازة|Leave request':['<p>التاريخ: ____</p><p>السيد الأستاذ/ مدير ____</p><p>تحية طيبة وبعد،</p><p>أرجو الموافقة على منحي إجازة لمدة ____ أيام تبدأ من ____ وتنتهي في ____، وذلك بسبب ____.</p><p>وتفضلوا بقبول فائق الاحترام.</p><p>الاسم: ____ — التوقيع: ____</p>','<p>Date: ____</p><p>Dear ____,</p><p>I request ____ days of leave from ____ to ____ because of ____.</p><p>Yours sincerely,</p><p>Name: ____ — Signature: ____</p>'],
+'إقرار|Declaration':['<h2>إقرار</h2><p>أقر أنا / ____، بطاقة رقم قومي ____، المقيم في ____، بأن ____.</p><p>وهذا إقرار مني بذلك.</p><p>المقر بما فيه: ____</p><p>التوقيع: ____ — التاريخ: ____</p>','<h2>Declaration</h2><p>I, ____, ID number ____, residing at ____, declare that ____.</p><p>Signature: ____ — Date: ____</p>'],
+'تفويض|Authorization':['<h2>تفويض</h2><p>أفوض أنا / ____، رقم قومي ____، السيد / ____، رقم قومي ____، في ____ نيابةً عني.</p><p>المفوِّض: ____ — التوقيع: ____ — التاريخ: ____</p>','<h2>Authorization letter</h2><p>I, ____ (ID ____), authorize ____ (ID ____) to ____ on my behalf.</p><p>Signature: ____ — Date: ____</p>'],
+'شكوى|Complaint':['<p>السيد / ____</p><p>تحية طيبة وبعد،</p><p>مقدمه لسيادتكم / ____، أتشرف بعرض الآتي: ____.</p><p>لذا أرجو من سيادتكم التكرم بـ ____.</p><p>مقدمه: ____ — تليفون: ____</p>','<p>To: ____</p><p>I wish to report the following: ____.</p><p>I kindly ask you to ____.</p><p>Name: ____ — Phone: ____</p>']};
+const SC={'عريض':'Ctrl+B','مائل':'Ctrl+I','تحته خط':'Ctrl+U','تراجع':'Ctrl+Z','إعادة':'Ctrl+Y','احفظ لقطة':'Ctrl+S','غوص':'Ctrl+Shift+F','الجيب':'Ctrl+Shift+V','Bold':'Ctrl+B','Italic':'Ctrl+I','Underline':'Ctrl+U','Undo':'Ctrl+Z','Redo':'Ctrl+Y','Save snapshot':'Ctrl+S','Focus mode':'Ctrl+Shift+F','Pocket':'Ctrl+Shift+V'};
+const tip=el('div',{hidden:true},box);tip.style.cssText='position:fixed;z-index:100003;background:#17211f;color:#fff;padding:4px 9px;border-radius:5px;font-size:13px;pointer-events:none';
+box.addEventListener('pointermove',e=>{const b=e.target.closest('button,select');if(!b){tip.hidden=true;return}const name=b.tagName=='SELECT'?b.options[0]?.textContent:b.textContent,key=name.startsWith('⇆')?'Ctrl+Shift+X':SC[name];
+ tip.hidden=!key;if(key){tip.textContent=`${name}  [${key}]`;tip.style.left=Math.min(e.clientX+12,innerWidth-200)+'px';tip.style.top=e.clientY+18+'px'}});
+const guide=el('div',{hidden:true},box);guide.style.cssText='position:fixed;z-index:100002;inset-block-end:50px;inset-inline-end:10px;background:#fff;border:1px solid #c5cbc4;border-radius:8px;padding:12px;box-shadow:0 4px 18px #0003';
+const rows=()=>[['Ctrl+B / I / U','عريض، مائل، خط','Bold, italic, underline'],['Ctrl+Z / Y','تراجع، إعادة','Undo, redo'],['Ctrl+S','لقطة','Snapshot'],['Alt+↑ / ↓','حرّك الفقرة','Move paragraph'],['Ctrl+Shift+F','غوص','Focus mode'],['Ctrl+Shift+X','اقلب الاتجاه','Flip direction'],['Ctrl+Shift+V','الجيب','Pocket'],['Ctrl+/','اطلب أداة','Find a tool'],['Enter / Shift+Enter','فقرة / سطر جديد','Paragraph / line break'],['Ctrl+D','كرر عنصر (مشهد)','Duplicate element (slides)']];
+const q=el('button',{textContent:'⌨ الاختصارات',onclick:()=>{guide.textContent='';for(const[k,a,b]of rows()){const d=el('div',{},guide);el('b',{textContent:k,dir:'ltr'},d);d.append('  '+(en()?b:a))}guide.hidden=!guide.hidden}},box.querySelector('#mq-st'));
+q.style.marginInlineStart='auto';
+const bar=box.querySelector('#mq-bar'),page=()=>box.querySelector('#mq-w .mq-pg');
+function extra(){const p=page();if(!p)return;p.lang=en()?'en':'ar';p.spellcheck=true;
+ const word=[...bar.querySelectorAll('button')].find(b=>b.textContent.includes('.doc'));
+ if(word){if(!word.dataset.d){word.dataset.d=1;word.textContent='نزّل ملف ‏(.docx)'}word.onclick=()=>{const{W,H,m,o}=window.mqPageInfo();window.mqIO.docx(page(),W,H,m,o).catch(()=>alert(en()?'Could not create the file.':'ماقدرتش أعمل الملف.'))}}
+ if(!bar.querySelector('[data-r]')){const s=el('select',{onchange:()=>{if(s.value&&confirm(en()?'Replace the current text?':'الصيغة هتحل محل المكتوب. تكمل؟')){page().innerHTML=R[s.value][en()?1:0];page().dir=en()?'ltr':'rtl';page().oninput()}s.value=''}},bar);
+  el('option',{value:'',textContent:'رسميات'},s);for(const k in R)el('option',{value:k,textContent:k.split('|')[0]},s);s.dataset.r=1;s.dataset.tab=1;s.hidden=[...bar.querySelectorAll('.mq-tabs button')].findIndex(b=>b.classList.contains('on'))!=1}}
+const mo=new MutationObserver(()=>{mo.disconnect();extra();watch()}),watch=()=>mo.observe(box,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']});
+extra();watch();
+})(0);

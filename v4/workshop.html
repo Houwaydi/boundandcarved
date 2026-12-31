@@ -1,0 +1,45 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ورشتي</title>
+<style>body{margin:auto;max-width:1000px;padding:14px;background:#0e181a;color:#eee;font:15px/1.7 system-ui}h2{color:#c9a45c;border-bottom:1px solid #c9a45c55}input,select,button,a{font:inherit;padding:4px 8px;margin:3px;border-radius:6px;border:1px solid #c9a45c;background:#152427;color:#eee}input[type=number]{width:80px}#q{display:flex;flex-wrap:wrap;gap:4px}#q button{width:46px;margin:0}.s1{background:#35607a!important}.s2{background:#8a6d1f!important}.s3{background:#2e7040!important}img{height:110px;margin:4px}svg{background:#fff;max-width:100%;direction:ltr;touch-action:none}
+@media print{body{background:#fff;color:#000;margin:0;padding:0;max-width:none}body>*:not(.pr){display:none}.pr>*:not(svg):not(.keep){display:none}svg{max-width:none}}</style>
+<a href="index.html">رجوع</a>
+<section id="s1"><h2>تقدم الطباعة</h2><div class="keep">اسمك <input id="me"> المشروع <select id="ps"></select> <button id="np">مشروع جديد</button></div>
+<p class="keep" id="sum"></p><p>دوس على رقم الكراسة: أزرق اتطبعت، دهبي اتخيطت أو الدور عليها خلص، أخضر خلصت.</p><div id="q" class="keep"></div>
+<p>صور الكتاب بعد ما يخلص <input type="file" id="ph" accept="image/*" multiple></p><div id="imgs" class="keep"></div><h3 class="keep">السجل</h3><div id="log" class="keep"></div>
+<button id="ex">حفظ نسخة احتياطية</button> استرجاع <input type="file" id="im" accept=".json"> <button data-p="s1">طباعة التقرير / PDF</button></section>
+<section id="s2"><h2>خطوط إرشاد الغلاف (على ضهر الورقة)</h2><p>كل المقاسات بالملّي.</p>
+عرض الغلاف <input type="number" id="W" value="150"> طوله <input type="number" id="H" value="215"> الكعب <input type="number" id="S" value="30"> المفصلة <input type="number" id="G" value="8" step="0.5"> طي الأطراف <input type="number" id="T" value="18"> سمك الكرتون <input type="number" id="B" value="2" step="0.5"><br>عرض الورقة <input type="number" id="PW" value="483"> طولها <input type="number" id="PH" value="329"> ظبط أفقي <input type="number" id="X" value="0" step="0.5"> ظبط رأسي <input type="number" id="Y" value="0" step="0.5"><select id="dir"><option value="ar">كتاب عربي</option><option value="en">كتاب إنجليزي</option></select><button data-p="s2">طباعة</button><p id="warn"></p><svg id="cv"></svg></section>
+<section id="s3"><h2>مسطرة ورسم</h2><select id="tool"><option value="line">خط</option><option value="rect">مربع / برواز</option><option value="ellipse">دايرة</option></select> سُمك <input type="number" id="th" value="0.5" step="0.25"> التقاط كل <input type="number" id="sn" value="1" step="0.5"> ورقة <select id="sz"><option value="210,297">A4</option><option value="297,420">A3</option><option value="148,210">A5</option></select><button id="un">تراجع</button><button data-p="s3">طباعة</button> <span id="pos" class="keep"></span><br><svg id="d"></svg></section>
+<style id="page"></style><script>
+const $=i=>document.getElementById(i),K='bac-workshop';let D={me:'',cur:0,projects:[],shapes:[]};try{D=JSON.parse(localStorage.getItem(K))||D}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){alert('مساحة المتصفح اتملت، احفظ نسخة احتياطية')}};
+const P=()=>D.projects[D.cur],note=t=>P().log.unshift(new Date().toLocaleString('ar-EG')+' — '+t);
+function show(){$('me').value=D.me;$('ps').replaceChildren(...D.projects.map((p,i)=>new Option(p.name,i,0,i==D.cur)));const p=P();$('q').replaceChildren();$('imgs').replaceChildren();$('log').textContent='';if(!p){$('sum').textContent='ابدأ بمشروع جديد';return}
+p.q.forEach((v,i)=>{const b=document.createElement('button');b.textContent=i+1;b.className='s'+v;b.onclick=()=>{p.q[i]=(v+1)%4;note('كراسة '+(i+1)+': '+['رجعت للبداية','اتطبعت','اتخيطت','خلصت'][p.q[i]]);save();show()};$('q').append(b)});
+const n=x=>p.q.filter(v=>v>=x).length,next=p.q.indexOf(0)+1;$('sum').textContent=`${D.me} — ${p.name}: مطبوع ${n(1)}، متخيط ${n(2)}، خالص ${n(3)} من ${p.q.length}. ${next?'الدور على طباعة كراسة '+next:'الطباعة خلصت'}`;
+p.photos.forEach(s=>{const m=new Image();m.src=s;$('imgs').append(m)});p.log.forEach(t=>{const d=document.createElement('div');d.textContent=t;$('log').append(d)})}
+$('me').onchange=e=>{D.me=e.target.value;save();show()};$('ps').onchange=e=>{D.cur=+e.target.value;save();show()};
+$('np').onclick=()=>{const name=prompt('اسم الكتاب'),c=+prompt('عدد الكراسات',100);if(!name||!(c>0&&c<=2000))return;D.cur=D.projects.push({name,q:Array(Math.floor(c)).fill(0),log:[],photos:[]})-1;note('بدأ المشروع');save();show()};
+$('ph').onchange=async e=>{if(!P())return;for(const f of e.target.files){const b=await createImageBitmap(f),k=Math.min(1,900/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);P().photos.push(c.toDataURL('image/jpeg',.8))}note('اتضافت صور');save();show()};
+const hash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+$('ex').onclick=async()=>{const data=JSON.stringify(D),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({data,check:await hash(data)})]));a.download='warsha-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
+$('im').onchange=async e=>{try{const f=JSON.parse(await e.target.files[0].text()),d=JSON.parse(f.data);if(!Array.isArray(d.projects))throw 0;if(await hash(f.data)!=f.check&&!confirm('الملف اتعدل بعد حفظه. تكمل؟'))return;if(confirm('الاسترجاع هيستبدل الموجود. تكمل؟')){D=d;save();show();draw()}}catch(x){alert('ملف غير صالح')}};
+const L=(x1,y1,x2,y2,dash)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#000" stroke-width=".25" ${dash?'stroke-dasharray="3 2"':''}/>`,Tx=(x,y,t)=>`<text x="${x}" y="${y}" font-size="5" text-anchor="middle" direction="rtl">${t}</text>`;
+function setup(s,w,h){s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.setAttribute('width',w+'mm');s.setAttribute('height',h+'mm')}
+function cover(){const [W,H,S,G,T,B,PW,PH,X,Y]=['W','H','S','G','T','B','PW','PH','X','Y'].map(i=>+$(i).value),w=2*(T+W+G)+S,h=H+2*T,x=(PW-w)/2+X,y=(PH-h)/2+Y;setup($('cv'),PW,PH);
+$('warn').textContent=`المساحة المطلوبة ${w} × ${h} مم`+(w>PW||h>PH?' — أكبر من الورقة!':'');
+let o=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#000" stroke-width=".35"/>`+Tx(x+w/2,y+6,'خط القص الخارجي');
+const xs=[T,T+W,T+W+G,T+W+G+S,T+2*G+W+S,w-T];xs.forEach(v=>o+=L(x+v,y,x+v,y+h,1));[T,h-T].forEach(v=>o+=L(x,y+v,x+w,y+v,1));
+const names=$('dir').value=='ar'?['الضهر','الوش']:['الوش','الضهر'];o+=Tx(x+T+W/2,y+h/2,names[0])+Tx(x+w-T-W/2,y+h/2,names[1])+Tx(x+w/2,y+h/2,'الكعب')+Tx(x+w/2,y+T-3,'١) اطوي فوق وتحت')+Tx(x+T+W/2,y+h-T/3,'اطوي على المتقطع')+Tx(x+w-T-W/2,y+h-T/3,'٢) وبعدين الجنبين');
+const c=T+1.5*B*Math.SQRT2;[[0,0,1,1],[w,0,-1,1],[0,h,1,-1],[w,h,-1,-1]].forEach(([a,b,i,j])=>o+=L(x+a+i*c,y+b,x+a,y+b+j*c));
+o+=L(10,PH-6,110,PH-6)+Tx(60,PH-8,'قيس الخط ده: لازم 100 مم');$('cv').innerHTML=o}
+document.querySelectorAll('#s2 input,#dir').forEach(e=>e.oninput=cover);
+const size=()=>$('sz').value.split(',').map(Number);
+function draw(tmp){const [w,h]=size();setup($('d'),w,h);let o='';for(let i=0;i<=w;i+=5)o+=`<path d="M${i} 0v${i%10?2:4}" stroke="#888" stroke-width=".2"/>`;for(let i=0;i<=h;i+=5)o+=`<path d="M0 ${i}h${i%10?2:4}" stroke="#888" stroke-width=".2"/>`;
+for(const s of [...D.shapes,...(tmp?[tmp]:[])]){const [t,a,b,c,d,th]=s,st=`fill="none" stroke="#000" stroke-width="${+th}"`;o+=t=='line'?`<line x1="${+a}" y1="${+b}" x2="${+c}" y2="${+d}" ${st}/>`:t=='rect'?`<rect x="${Math.min(a,c)}" y="${Math.min(b,d)}" width="${Math.abs(c-a)}" height="${Math.abs(d-b)}" ${st}/>`:`<ellipse cx="${(+a+ +c)/2}" cy="${(+b+ +d)/2}" rx="${Math.abs(c-a)/2}" ry="${Math.abs(d-b)/2}" ${st}/>`}$('d').innerHTML=o}
+let st=null;const pt=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform($('d').getScreenCTM().inverse()),n=+$('sn').value||1;return[q.x,q.y].map(v=>Math.round(v/n)*n)};
+const shape=e=>[$('tool').value,...st,...pt(e),+$('th').value];
+$('d').onpointerdown=e=>{st=pt(e);$('d').setPointerCapture(e.pointerId)};$('d').onpointermove=e=>{const [a,b]=pt(e);$('pos').textContent=`س ${a} ، ص ${b} مم`+(st?` — الطول ${Math.hypot(a-st[0],b-st[1]).toFixed(1)}`:'');if(st)draw(shape(e))};
+$('d').onpointerup=e=>{if(st){D.shapes.push(shape(e));st=null;save();draw()}};$('un').onclick=()=>{D.shapes.pop();save();draw()};$('sz').onchange=()=>draw();
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const id=b.dataset.p;document.querySelectorAll('section').forEach(s=>s.classList.toggle('pr',s.id==id));const [w,h]=id=='s2'?[+$('PW').value,+$('PH').value]:size();$('page').textContent=id=='s1'?'@page{size:A4;margin:10mm}':`@page{size:${w}mm ${h}mm;margin:0}`;print()});
+show();cover();draw();
+</script></html>

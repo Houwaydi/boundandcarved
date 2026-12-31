@@ -1,0 +1,58 @@
+@font-face{font-family:BAC;font-weight:400;src:url(fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2)format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}@font-face{font-family:BAC;font-weight:600;src:url(fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2)format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}@font-face{font-family:BAC;font-weight:400;src:url(fonts/ibm-plex-sans-arabic-latin-400-normal.woff2)format("woff2");unicode-range:U+0000-00FF,U+2000-206F}@font-face{font-family:BAC;font-weight:600;src:url(fonts/ibm-plex-sans-arabic-latin-600-normal.woff2)format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+:root,:root[data-t=d]{--bg:#0e181a;--card:#142427;--ink:#ece6d8;--thread:#c9a45c;--line:#27393d;--mut:#93a7aa}
+body{font-family:BAC,Tahoma,sans-serif!important;padding:56px 0 0!important;padding-inline-start:88px!important;background:var(--bg)}
+#top,header{display:none!important}
+.cut,#make,#go{border:0!important;border-radius:0!important;background:var(--thread)!important;color:var(--bg)!important;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px)}
+#rail{position:fixed;inset-block:0;inset-inline-start:0;width:88px;background:var(--card);border-inline-end:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:10px;z-index:12;overflow:auto}
+#rail svg{width:46px;color:var(--thread)}#rail button{width:76px;min-height:48px;background:none;border:0;border-inline-start:2px solid transparent;border-radius:0;color:var(--mut)}#rail button.on{color:var(--thread);border-color:var(--thread)}
+#tb{position:fixed;top:0;inset-inline:88px 0;height:56px;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 14px;z-index:11}
+#tb #ctx{display:flex;gap:2px;overflow-x:auto;flex:1;white-space:nowrap}#ctx button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--mut);min-height:54px}#ctx button.on{color:var(--ink);border-color:var(--thread)}
+#cmd{width:min(300px,32vw)}#hits{position:fixed;top:52px;inset-inline-end:14px;width:320px;max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--line);z-index:30}#hits button{display:block;width:100%;text-align:start;border:0;background:none}
+#h4{position:fixed;inset:56px 0 0;inset-inline-start:88px;background:var(--bg);overflow:auto;padding:28px 4vw;z-index:10}#h4[hidden],#launch[hidden]{display:none}
+.journey{background:var(--card);border:1px solid var(--line);padding:24px}.steps{display:flex;flex-wrap:wrap;margin-top:24px}.steps button{flex:1;min-width:90px;background:none;border:0;color:var(--ink)}.steps button::before{content:"";display:block;width:18px;height:18px;margin:0 auto 14px;transform:rotate(45deg);border:2px solid var(--thread)}.steps button.done::before{background:var(--thread)}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:24px;margin-top:28px}.cols h3{color:var(--thread);border-bottom:1px solid var(--line);padding-bottom:6px}.cols button{display:block;width:100%;text-align:start;background:none;border:0;min-height:38px}.cols button:hover{background:var(--card)}
+#launch{position:fixed;inset:0;background:var(--bg);z-index:40;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8vw;padding:24px;overflow:auto}#launch img{width:min(230px,50vw)}#launch .a{width:min(420px,90vw)}#launch .a button{display:block;width:100%;text-align:start;padding:14px!important;margin:8px 0}
+main:not(#cover)>section{background:#091113!important}
+#go{position:fixed;bottom:4px;inset-inline-end:12px;z-index:13;min-height:36px;padding:0 24px}
+@media(max-width:760px){body{padding-inline-start:0!important;padding-bottom:60px!important}#rail{inset:auto 0 0 0;width:auto;height:58px;flex-direction:row;justify-content:space-between;padding:0;gap:0}#rail svg{display:none}#rail button{flex:1;width:auto;min-width:0;font-size:10px;padding:0}#tb{inset-inline:0;padding:0 6px}#cmd{width:110px}#h4{inset:56px 0 58px}#bar{display:none}#go{bottom:64px}main:not(#cover)>section{order:-1}main>aside{max-height:none!important}}
+:root[data-t=l]{--bg:#f4f1e9;--card:#fffdf7;--ink:#14262a;--thread:#80601f;--line:#d5cebd;--mut:#51676b}:root[data-t=l] main:not(#cover)>section{background:#e2ddd0!important}
+
+.im4 label{display:inline-block!important;width:auto!important;margin-inline-end:12px}.im4 select{width:auto!important;max-width:100%}.im4 input[type=number]{width:64px!important}
+
+
+html[lang=en] .sar{display:none}
+html[lang=en] #sv text{direction:ltr}
+
+
+@media (prefers-reduced-motion:no-preference){
+ button,select,input,textarea{transition:background-color .15s,color .15s,border-color .15s,opacity .15s}
+ dialog[open],#h4,#hits,#launch,main:not(#cover),#cover{animation:bac-in .18s ease-out}
+ dialog[open]::backdrop{animation:bac-in .18s ease-out}
+ #rail,#ctx,#h4,dialog{scroll-behavior:smooth}
+}
+@keyframes bac-in{from{opacity:0}}
+
+
+@media(min-width:761px){
+ body{padding-top:var(--bac-top,56px)!important}
+ #tb{height:auto;min-height:56px}
+ #tb #ctx{flex-wrap:wrap;overflow:visible;min-width:0}
+ #tb.bac-wrapped #ctx button{min-height:36px}
+ #h4{top:var(--bac-top,56px)}
+ #hits{top:calc(var(--bac-top,56px) - 4px)}
+ body .bx-head{top:var(--bac-top,56px)}
+}
+
+@media(max-width:760px){#tb #ctx.bac-more{-webkit-mask-image:linear-gradient(to var(--bac-end,left),#000 80%,#0003);mask-image:linear-gradient(to var(--bac-end,left),#000 80%,#0003)}}
+@media(min-width:761px) and (max-width:1100px){#tb #cmd{width:150px}}
+
+@media(max-width:760px){
+#rail{overflow-x:auto;overflow-y:hidden;justify-content:flex-start;scrollbar-width:none}
+#rail::-webkit-scrollbar{display:none}
+#rail button{flex:1 0 auto;min-width:56px;padding:0 6px;white-space:nowrap}
+}
+
+
+:root[data-t=l]{--mut:#34484d;--ink:#0d1c20;--thread:#6e5014;--line:#b9b09a;color-scheme:light}
+:root[data-t=l] .pshelp,:root[data-t=l] .cp,:root[data-t=l] #vm button,:root[data-t=l] select option{background:#fffdf7!important;color:#0d1c20!important}
+:root[data-t=l] .ed .psmain{background:#e4dfd2}:root[data-t=l] #pe-stage{background:#e4dfd2}:root[data-t=l] input,:root[data-t=l] select,:root[data-t=l] textarea{background:#fff;color:#0d1c20;border-color:#b9b09a}

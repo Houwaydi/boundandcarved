@@ -1,0 +1,6 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ورّاق</title>
+<meta name="theme-color" content="#1c2440"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<style>html,body{margin:0;height:100%;background:#1c2440}iframe{border:0;width:100%;height:100%;display:block}</style></head>
+<body><iframe id="f" src="../v4/index.html" title="ورّاق" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+<script>f.onload=()=>{let n=0;const t=setInterval(()=>{const d=f.contentDocument,b=d&&[...d.querySelectorAll('button')].find(b=>/^(ورّاق|Warraq)$/.test(b.textContent.trim()));if(b){b.click();clearInterval(t)}else if(++n>100)clearInterval(t)},100)};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>
