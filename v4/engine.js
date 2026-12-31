@@ -1,5 +1,6 @@
-
-
+/* محرك التعديل المشترك (BACEngine): تحديد، سحب وتكبير وتدوير، زوم وتحريك، إرشاد ولزق، حافظة، قايمة يمين، واختصارات.
+   المحرك ما يعرفش أنواع العناصر. الأداة بتدّيله دوال (aabb, draw, hit, resize, ...) وهو يتولى الماوس والكيبورد.
+   العنصر = أي object فيه id، ولو lock=true ما يتحركش ولا يتمسح. الإحداثيات بوحدات الصفحة (فوق شمال). */
 window.BACEngine=c=>{
 const {root,stage,world,page,over}=c,T=c.T,rad=d=>d*Math.PI/180;
 const sel=new Set(),MIN=.1,MAX=8;
@@ -11,13 +12,13 @@ const coarse=()=>matchMedia('(pointer:coarse)').matches,HS=()=>coarse()?14:7;
 const union=l=>{let a=1/0,b=1/0,d=-1/0,e=-1/0;for(const o of l){const [x0,y0,x1,y1]=c.aabb(o);a=Math.min(a,x0);b=Math.min(b,y0);d=Math.max(d,x1);e=Math.max(e,y1)}return[a,b,d,e]};
 const at=e=>{const r=over.getBoundingClientRect(),s=c.size();return[(e.clientX-r.left)*s.w/r.width,(e.clientY-r.top)*s.h/r.height]};
 
- 
+/* ---------- المقابض ---------- */
 function handles(){const l=selected(),z=c.zoom();if(!l.length||l.some(o=>o.lock))return[];
  if(l.length==1)return c.handles(l[0],z);
  const [a,b,d,e]=union(l),m=(a+d)/2;return[{k:'g',p:[a,b],an:[d,e]},{k:'g',p:[d,b],an:[a,e]},{k:'g',p:[a,e],an:[d,b]},{k:'g',p:[d,e],an:[a,b]},{k:'grot',p:[m,b-26/z]}]}
 const handleAt=(x,y)=>handles().find(h=>Math.hypot(h.p[0]-x,h.p[1]-y)<=HS()*1.4/c.zoom());
 
- 
+/* ---------- الرسم ---------- */
 function draw(){raf=0;const s=c.size();if(!s)return;const x=over.getContext('2d'),k=over.width/s.w,z=c.zoom();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,over.width,over.height);x.setTransform(k,0,0,k,0,0);
  if(ed&&!items().includes(ed.o))endEdit(true);for(const o of items())if(o!==ed?.o)c.draw(x,o);
  const l=selected();x.save();x.lineWidth=1.5/z;x.fillStyle='#fff';
@@ -32,10 +33,10 @@ function draw(){raf=0;const s=c.size();if(!s)return;const x=over.getContext('2d'
  x.restore();bar()}
 const paint=()=>{raf||=requestAnimationFrame(draw)};
 
-
-
+/* ---------- الكتابة في المكان ----------
+   الأداة بتدّي: textStyle(o) و setText(o,str). خانة كتابة فوق الصفحة بنفس الخط والمقاس والزاوية */
 function place(){if(!ed)return;const z=c.zoom(),t=c.textStyle(ed.o),a=ed.area,st=a.style,w=t.w+(t.wrap?t.size*.05:t.size*1.2),x=t.wrap?-t.w/2:-w/2+(t.align=='right'?-t.size*.6:t.align=='left'?t.size*.6:0);
-  
+ /* !important علشان ستايل الموقع العام ما يغيّرش مقاس الخط */
  for(const [k,v] of Object.entries({left:t.x*z+'px',top:t.y*z+'px',width:w*z+'px',height:(t.h+t.size*.4)*z+'px',transform:`rotate(${t.rot}deg) translate(${x*z}px,${(-t.h/2+t.dy)*z}px)`,
   'font-family':t.family,'font-size':t.size*z+'px','font-weight':'400','line-height':String(t.lh),'text-align':t.align,color:t.color,opacity:String(t.opacity),'font-style':t.italic?'italic':'normal','white-space':t.wrap?'pre-wrap':'pre'}))st.setProperty(k,v,'important');a.dir=t.dir}
 function edit(o,all){if(ed?.o===o)return;endEdit();if(!c.textStyle||o.lock)return;const a=document.createElement('textarea');a.className='bx-edit';a.spellcheck=false;a.value=o.text;a.setAttribute('aria-label',T('اكتب النص','Type the text'));
@@ -43,11 +44,11 @@ function edit(o,all){if(ed?.o===o)return;endEdit();if(!c.textStyle||o.lock)retur
  a.oninput=()=>{if(!ed.marked){c.mark();ed.marked=true}c.setText(o,a.value);place();c.changed()};
  a.onkeydown=e=>{if(e.key=='Escape'||e.key=='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();e.stopPropagation();endEdit()}};c.changed()}
 function endEdit(gone){if(!ed)return;const {o,area,marked}=ed;ed=null;area.remove();
-  
+ /* كلام فاضي بيتشال */
  if(!gone&&!o.text.trim()){const l=items(),i=l.indexOf(o);if(i>=0){if(!marked)c.mark();l.splice(i,1);sel.delete(o.id)}}c.changed()}
 
-
-
+/* ---------- الشريط الصغير جنب التحديد ----------
+   الأداة بتدّي bar(list) → [{id,label,type,value,options,set}] أو null */
 const tip=document.createElement('div');tip.className='bx-bar';tip.hidden=true;document.body.append(tip);
 let ctl=[],sig='';
 function build(list){tip.textContent='';for(const f of list){const i=document.createElement(f.type=='select'?'select':f.type=='toggle'||f.type=='button'?'button':'input');i.dataset.f=f.id;i.title=f.label;i.setAttribute('aria-label',f.label);
@@ -63,36 +64,36 @@ function bar(){const l=selected(),list=l.length&&!drag&&c.active()&&c.bar?.(l);i
  if(bot<vt||top>vb||p.left+d*z<r.left||p.left+a*z>r.right){tip.hidden=true;return}
  tip.hidden=false;const W=tip.offsetWidth,H=tip.offsetHeight;let y=top-H-40;if(y<vt+2)y=bot+14;y=Math.max(vt+2,Math.min(y,vb-H-2));
  tip.style.left=Math.max(4,Math.min(p.left+(a+d)/2*z-W/2,innerWidth-W-4))+'px';tip.style.top=y+'px'}
- 
+/* لو المستخدم راح لأداة تانية أو الرئيسية، الشريط يختفي */
 for(const el of[root,document.getElementById('h4'),document.getElementById('launch')])el&&new MutationObserver(()=>{hideMenu();bar()}).observe(el,{attributes:true});
 stage.addEventListener('scroll',paint);addEventListener('scroll',paint,true);addEventListener('resize',paint);
 
- 
+/* ---------- الإرشاد واللزق ---------- */
 function targets(skip){const s=c.size(),X=[0,s.w/2,s.w],Y=[0,s.h/2,s.h];for(const o of items()){if(skip.has(o.id))continue;const [a,b,d,e]=c.aabb(o);X.push(a,(a+d)/2,d);Y.push(b,(b+e)/2,e)}return[X,Y]}
- 
+/* أقرب هدف لأي نقطة من points: يرجّع فرق التصحيح والخط اللي يترسم */
 function near(points,list){let best=null;const lim=6/c.zoom();for(const p of points)for(const t of list){const d=t-p;if(Math.abs(d)<=lim&&(!best||Math.abs(d)<Math.abs(best[0])))best=[d,t]}return best}
 
- 
+/* ---------- الزوم والتحريك ---------- */
 function layout(){const s=c.size();if(!s)return;place();const z=c.zoom();page.style.width=s.w*z+'px';page.style.height=s.h*z+'px';world.style.padding=Math.round(stage.clientHeight/2)+'px '+Math.round(stage.clientWidth/2)+'px'}
- 
+/* النقطة اللي تحت المؤشر بتفضل مكانها. الصفحة بتتمط فورا، وإعادة رسمها الحادة بعد ما الزوم يهدى */
 function zoomTo(z,cx,cy){if(!c.size())return;fitted=false;const r=stage.getBoundingClientRect();cx??=r.left+r.width/2;cy??=r.top+r.height/2;
  z=Math.max(MIN,Math.min(MAX,z));const a=page.getBoundingClientRect(),old=c.zoom(),px=(cx-a.left)/old,py=(cy-a.top)/old;
  c.setZoom(z);layout();const b=page.getBoundingClientRect();stage.scrollLeft+=b.left+px*z-cx;stage.scrollTop+=b.top+py*z-cy;paint();
  clearTimeout(zoomTimer);zoomTimer=setTimeout(()=>c.render(),140);c.zoomed?.()}
 function centre(){fitted=true;layout();stage.scrollLeft=(stage.scrollWidth-stage.clientWidth)/2;stage.scrollTop=(stage.scrollHeight-stage.clientHeight)/2}
 function fit(){const s=c.size();if(!s)return;c.setZoom(Math.max(MIN,Math.min(MAX,(stage.clientWidth-40)/s.w,(stage.clientHeight-40)/s.h)));centre();paint();c.render();c.zoomed?.()}
- 
+/* لو مساحة الصفحة اتغيرت (ملء الشاشة، إخفاء لوحة): لو كانت ملائمة تفضل ملائمة */
 let seen='';new ResizeObserver(()=>{const now=stage.clientWidth+'x'+stage.clientHeight;if(now==seen||!stage.clientWidth||!c.size())return;seen=now;fitted?fit():(layout(),paint())}).observe(stage);
 stage.addEventListener('wheel',e=>{if(!c.size())return;e.preventDefault();const u=e.deltaMode==1?16:e.deltaMode==2?stage.clientHeight:1;
  if(e.shiftKey&&!e.ctrlKey){stage.scrollLeft+=(e.deltaY||e.deltaX)*u;return}
  zoomTo(c.zoom()*Math.exp(-Math.max(-120,Math.min(120,e.deltaY*u))*(e.ctrlKey?.008:.0018)),e.clientX,e.clientY)},{passive:false});
 
- 
+/* ---------- الماوس واللمس ---------- */
 const startPan=e=>{drag={k:'pan',x:e.clientX,y:e.clientY,id:e.pointerId};over.style.cursor=stage.style.cursor='grabbing'};
 stage.addEventListener('pointerdown',e=>{if(!c.size()||drag||e.target===ed?.area&&e.button!=1)return;hideMenu();
  if(e.button==1||space&&e.button==0){e.preventDefault();e.stopImmediatePropagation();stage.setPointerCapture(e.pointerId);startPan(e);return}
  if(e.button>0)return;
-  
+ /* ضغطة بره الصفحة: المقابض اللي طالعة بره تتمسك، وغير كده يتلغى التحديد */
  if(e.target!==over&&e.target!==world&&e.target!==stage&&e.target!==page&&e.target.tagName!='CANVAS')return;
  const r=stage.getBoundingClientRect();if(e.clientX>r.left+stage.clientWidth||e.clientY>r.top+stage.clientHeight)return;
  e.preventDefault();endEdit();over.focus({preventScroll:true});stage.setPointerCapture(e.pointerId);down(e)},true);
@@ -131,13 +132,13 @@ function up(e){if(!drag||e.pointerId!=drag.id)return;const d=drag;drag=null;guid
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 stage.addEventListener('dblclick',e=>{if(!c.size()||c.tool()!='select')return;const [x,y]=at(e),o=c.hit(x,y,sel);if(o&&!o.lock){select([o.id]);c.changed();if(o.type=='text')edit(o)}});
 
- 
+/* ---------- الأوامر ---------- */
 const run=fn=>{const l=free();if(!l.length)return;c.mark();fn(l);c.changed()};
 function insert(list,dx,dy){if(!list.length)return;c.mark();const ids=[];for(const o of list){const n=structuredClone(o);n.id=c.newId();delete n.lock;c.move(n,dx,dy);items().push(n);ids.push(n.id)}select(ids);c.changed()}
 const A={
  copy(){const l=selected();if(l.length){clip=structuredClone(l);pastes=0}},
  cut(){A.copy();A.del()},
-  
+ /* at: نقطة اللصق (من قايمة اليمين)، وإلا بإزاحة بسيطة عن الأصل */
  paste(at){if(!clip.length)return;if(at){const [a,b,d,e]=union(clip);insert(clip,at[0]-(a+d)/2,at[1]-(b+e)/2)}else{pastes++;insert(clip,12*pastes,12*pastes)}},
  dup(){insert(structuredClone(selected()),12,12)},
  del(){run(l=>{const a=items();for(const o of l){a.splice(a.indexOf(o),1);sel.delete(o.id)}})},
@@ -146,14 +147,14 @@ const A={
  top(){run(l=>{const a=items();for(const o of l){a.splice(a.indexOf(o),1);a.push(o)}})},
  bottom(){run(l=>{const a=items();for(const o of[...l].reverse()){a.splice(a.indexOf(o),1);a.unshift(o)}})},
  lock(){const l=selected();if(!l.length)return;c.mark();const on=l.some(o=>!o.lock);for(const o of l)on?o.lock=true:delete o.lock;c.changed()},
-  
+ /* عنصر واحد بيتحاذى على الصفحة، وأكتر من عنصر على حدودهم */
  align(k){run(l=>{const s=c.size(),r=l.length>1?union(l):[0,0,s.w,s.h];for(const o of l){const b=c.aabb(o),dx={l:r[0]-b[0],c:(r[0]+r[2]-b[0]-b[2])/2,r:r[2]-b[2]}[k]||0,dy={t:r[1]-b[1],m:(r[1]+r[3]-b[1]-b[3])/2,b:r[3]-b[3]}[k]||0;c.move(o,dx,dy)}})},
  all(){select(items().filter(o=>!o.lock).map(o=>o.id));c.setTool('select');c.changed()},
  none(){sel.clear();c.changed()},
  nudge(dx,dy){const l=free();if(!l.length)return;c.mark('nudge'+[...sel]);for(const o of l)c.move(o,dx,dy);c.changed()},
 };
 
- 
+/* ---------- قايمة كليك يمين ---------- */
 const menu=document.createElement('div');menu.className='bx-menu';menu.hidden=true;menu.setAttribute('role','menu');document.body.append(menu);
 const hideMenu=()=>menu.hidden=true;
 function showMenu(cx,cy,point){const l=selected(),n=!l.length,locked=l.length&&l.every(o=>o.lock);menu.textContent='';
@@ -170,7 +171,7 @@ function showMenu(cx,cy,point){const l=selected(),n=!l.length,locked=l.length&&l
 stage.addEventListener('contextmenu',e=>{if(!c.size()||e.target===ed?.area)return;e.preventDefault();endEdit();const [x,y]=at(e),o=c.hit(x,y,sel);c.setTool('select');if(o){if(!sel.has(o.id))select([o.id])}else sel.clear();c.changed();showMenu(e.clientX,e.clientY,[x,y])});
 addEventListener('pointerdown',e=>{if(!menu.hidden&&!menu.contains(e.target))hideMenu()},true);
 
- 
+/* ---------- نافذة الاختصارات ---------- */
 const help=document.createElement('dialog');help.className='bx-keys';document.body.append(help);
 function showKeys(){const rows=[['Ctrl + C / X / V','نسخ / قص / لصق','Copy / cut / paste'],['Ctrl + D','تكرار','Duplicate'],['Ctrl + Z','تراجع','Undo'],['Ctrl + Y · Ctrl+Shift+Z','إعادة','Redo'],['Ctrl + A','تحديد الكل','Select all'],['Delete · Backspace','مسح','Delete'],['← ↑ → ↓','تحريك خطوة صغيرة','Nudge'],['Shift + ← ↑ → ↓','تحريك خطوة أكبر','Bigger nudge'],['Esc','إلغاء التحديد','Deselect'],['?','النافذة دي','This window'],
   [T('عجلة الماوس','Mouse wheel'),'زوم مكان المؤشر','Zoom at pointer'],[T('Shift + العجلة','Shift + wheel'),'تحريك بالعرض','Scroll sideways'],[T('مسافة + سحب','Space + drag'),'تحريك الصفحة','Pan the page'],['Ctrl + 0','ملاءمة الشاشة','Fit to screen'],[T('Shift + كليك','Shift + click'),'تحديد أكتر من عنصر','Multi-select'],[T('Alt أثناء السحب','Alt while dragging'),'من غير لزق','No snapping'],[T('Shift أثناء السحب','Shift while dragging'),'خط مستقيم / زاوية ثابتة','Straight line / fixed angle'],...(c.keys||[])];
@@ -178,7 +179,7 @@ function showKeys(){const rows=[['Ctrl + C / X / V','نسخ / قص / لصق','Co
  for(const [k,ar,en] of rows){const tr=help.querySelector('table').insertRow();const a=tr.insertCell(),b=tr.insertCell();a.dir='auto';a.textContent=k;b.textContent=T(ar,en)}
  const b=help.querySelector('button');b.textContent=T('إغلاق','Close');b.onclick=()=>help.close();help.showModal()}
 
- 
+/* ---------- الكيبورد والحافظة ---------- */
 const typing=e=>e.target.matches?.('input:not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable]');
 const live=()=>c.active()&&!document.querySelector('dialog:modal');
 const setSpace=v=>{space=v;stage.style.cursor=over.style.cursor=v?'grab':'default'};
@@ -194,7 +195,7 @@ addEventListener('keydown',e=>{if(!live()||typing(e))return;const k=e.key,code=e
  else if(k.startsWith('Arrow')&&sel.size){e.preventDefault();const d=e.shiftKey?10:1;A.nudge(k=='ArrowLeft'?-d:k=='ArrowRight'?d:0,k=='ArrowUp'?-d:k=='ArrowDown'?d:0)}});
 addEventListener('keyup',e=>{if(e.code=='Space'&&space){e.preventDefault();setSpace(false)}});
 addEventListener('blur',()=>{if(space)setSpace(false)});
- 
+/* الحافظة: أحداث المتصفح نفسها، علشان لصق صورة أو كلام من برنامج تاني يشتغل */
 const clipEvent=(e,cut)=>{if(!live()||typing(e)||!sel.size||String(getSelection()))return;e.preventDefault();A.copy();e.clipboardData.setData('text/plain',clip.map(o=>o.text||'').filter(Boolean).join('\n')||' ');e.clipboardData.setData('text/x-bac',stamp);if(cut)A.del()};
 addEventListener('copy',e=>clipEvent(e));addEventListener('cut',e=>clipEvent(e,true));
 addEventListener('paste',e=>{if(!live()||typing(e)||!c.size())return;e.preventDefault();const d=e.clipboardData,mine=d.getData('text/x-bac')==stamp,img=[...d.files].filter(f=>f.type.startsWith('image/'));
@@ -215,8 +216,9 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .bx-keys table{width:100%;border-collapse:collapse}.bx-keys td{padding:5px 8px;border-bottom:1px solid var(--line)}.bx-keys td:first-child{color:var(--thread);white-space:nowrap}
 </style>`);
 
-
-
+/* ---------- مساحة الشغل المشتركة ----------
+   root: حاوية الأداة، head: صفوف الأدوات اللي فوق، side: لوحة الخصائص، stage: منطقة الصفحة.
+   ملء الشاشة، إخفاء/إظهار، تغيير المقاس بالسحب، وشريط أدوات ثابت. الاختيارات بتتحفظ في المتصفح. */
 window.BACWorkspace=({root,head,side,stage,T,extra=[],onfull})=>{
 const KEY='bac-workspace',html=document.documentElement;
 let st={side:250,sideOff:false,head:0,headOff:false,rail:0,railOff:false,topOff:false},full=false,fullSide=false;
@@ -240,10 +242,10 @@ function apply(save){const on=open(),b=document.body.classList,sideOff=full?!ful
  b.toggle('bx-norail',on&&st.railOff);b.toggle('bx-notop',on&&st.topOff);b.toggle('bx-rw',on&&!st.railOff&&st.rail>0);b.toggle('bx-lock',on&&full);html.classList.toggle('bx-on',on);
  document.body.style.setProperty('--bx-rail',(st.rail||88)+'px');railSplit.hidden=!on||full||st.railOff;railSplit.style.insetInlineStart=((st.rail||88)-3)+'px';
  const state={full,head:!st.headOff,side:!sideOff,rail:!st.railOff,top:!st.topOff};
- for(const x of corner.children){const k=x.dataset.w; const label=k=='full'&&full?T('خروج من ملء الشاشة','Exit full screen'):T(x.ar,x.en);if(x.textContent!=label)x.textContent=label;if(k in state){x.classList.toggle('on',state[k]);x.setAttribute('aria-pressed',state[k])}if(k=='rail'||k=='top')x.hidden=full}
+ for(const x of corner.children){const k=x.dataset.w;/* نكتب بس لما يتغير: المترجم بيراقب الصفحة */const label=k=='full'&&full?T('خروج من ملء الشاشة','Exit full screen'):T(x.ar,x.en);if(x.textContent!=label)x.textContent=label;if(k in state){x.classList.toggle('on',state[k]);x.setAttribute('aria-pressed',state[k])}if(k=='rail'||k=='top')x.hidden=full}
  if(on)size();if(save)keep()}
 function setFull(v){if(v==full)return;full=v;fullSide=false;
-  
+ /* ملء شاشة المتصفح لو متاح. لو لأ، الأداة بتغطي النافذة كلها */
  if(v)html.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
  apply();onfull?.(v)}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&full)setFull(false)});
@@ -285,7 +287,7 @@ body.bx-notop{padding-top:0!important}body.bx-notop #tb{display:none}body.bx-not
 @media(max-width:760px){.bx-body{flex-direction:column}.bx-side{width:auto;max-height:180px}.bx-v,.bx-rail{display:none!important}#ped .bx-view>#pe-stage{height:68vh}#ped.bx-full .bx-view>#pe-stage{height:100%}.bx-corner button[data-w=rail]{display:none}}
 </style>`);
 
- 
+/* ارتفاع الشريط العلوي بيتغير لو قايمة الأدوات نزلت على سطرين: نبلّغ باقي الصفحة */
 (()=>{const run=()=>{const tb=document.getElementById('tb'),ctx=document.getElementById('ctx');if(!tb||!ctx)return;
  const fit=()=>{const k=ctx.children,wrapped=innerWidth>760&&k.length>1&&k[0].offsetTop!==k[k.length-1].offsetTop;tb.classList.toggle('bac-wrapped',wrapped);
   ctx.classList.toggle('bac-more',innerWidth<=760&&ctx.scrollWidth-ctx.clientWidth-Math.abs(ctx.scrollLeft)>4);

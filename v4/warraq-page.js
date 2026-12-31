@@ -1,7 +1,7 @@
- 
+/* ورّاق: أساسيات صفحة «متن»: اتجاه تلقائي، إعداد الصفحة، ترقيم ورأس وتذييل، مراجع، جداول، تحريك البلوكات، كليك يمين */
 (()=>{const en=()=>document.documentElement.lang=='en',T=(a,e)=>en()?e:a;
 const el=(t,p={},to)=>{const e=Object.assign(document.createElement(t),p);to&&to.append(e);return e};
- 
+/* عداد الكلمات: كل بلوك وسطر وخانة لوحده */
 const seg=window.Intl?.Segmenter&&new Intl.Segmenter('ar',{granularity:'word'});
 window.mqWords=root=>{let s='';(function walk(n){if(n.nodeType==3){s+=n.data;return}if(n.classList?.contains('mq-cite'))return;const block=/^(P|DIV|H[1-6]|LI|UL|OL|TABLE|TR|TD|TH|BR|HR|BLOCKQUOTE)$/.test(n.tagName);if(block)s+=' ';n.childNodes.forEach(walk);if(block)s+=' '})(root);
  return seg?[...seg.segment(s)].filter(x=>x.isWordLike).length:(s.match(/[\p{L}\p{N}]+/gu)||[]).length};
@@ -23,7 +23,7 @@ const dims=()=>{const s=[...bar.querySelectorAll('select')].find(x=>x.options[0]
 const docDir=()=>C.dir||(en()?'ltr':'rtl');
 const digits=n=>C.digits=='ar'?String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]):String(n);
 window.mqPageInfo=()=>{const[W,H]=dims();return{W,H,m:C.m,o:{num:C.num,start:+C.start||1,skip:C.skip,head:C.head,foot:C.foot,rtl:docDir()=='rtl'}}};
- 
+/* رأس وتذييل وترقيم: على الشاشة */
 window.mqDeco=(i,total,W,H,pt,pb)=>{const x=v=>v.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])),mm=96/25.4,text=(X,Y,v,a='middle')=>`<text x="${X}" y="${Y}" text-anchor="${a}" font-family="sans-serif" font-size="13" fill="#555">${x(v)}</text>`;
  let s='';const top=Math.max(14,pt*mm/2+4),bot=H-Math.max(10,pb*mm/2-4),num=C.num&&!(C.skip&&!i)?digits(i+(+C.start||1)):'';
  const at={tc:[W/2,top,'middle'],bc:[W/2,bot,'middle'],bl:[C.m[3]*mm,bot,'start'],br:[W-C.m[1]*mm,bot,'end']};
@@ -35,15 +35,15 @@ function css(){const p=page();if(!p||box.dataset.own){pageCss.textContent='';ret
  pageCss.textContent=`@page{size:${W}mm ${H}mm;margin:${C.m.map(v=>v+'mm').join(' ')};${rules(false)}}`+(C.skip?`@page:first{${rules(true)}}`:'')+(+C.start>1?`@media print{html{counter-reset:page ${C.start-1}}}`:'')}
 function refresh(){const p=page();if(p)p.dispatchEvent(new Event('input'))}
 function apply(){const p=page();css();if(!p)return;const[W,H]=dims();p.style.width=W+'mm';p.style.minHeight=H+'mm';p.style.padding=C.m.map(v=>v+'mm').join(' ');p.dir=docDir();refresh()}
- 
+/* اتجاه كل فقرة من أول حرف فيها، إلا لو المستخدم حدده */
 const dirOf=s=>{const m=s.match(/[A-Za-z\u00C0-\u024F]|[\u05D0-\u05EA\u0620-\u064A\u066E-\u06D3\u0750-\u077F]/);return m?(m[0]<'\u0590'?'ltr':'rtl'):''};
 function autoDir(p){for(const e of p.querySelectorAll('p,h1,h2,h3,li,td,th,div,ul,ol,blockquote')){if(e.dataset.d)continue;const d=dirOf(e.textContent);if(d){if(e.getAttribute('dir')!=d)e.dir=d}else e.removeAttribute('dir')}}
- 
+/* مراجع: الرقم حسب ترتيب الظهور، والقايمة في آخر المستند */
 function refs(p){const cites=[...p.querySelectorAll('sup.mq-cite')],list=[];for(const c of cites){let i=list.indexOf(c.dataset.t);if(i<0)i=list.push(c.dataset.t)-1;const t=`[${i+1}]`;if(c.textContent!=t)c.textContent=t;c.contentEditable=false}
  const old=[...p.querySelectorAll('.mq-ref')],title=docDir()=='rtl'?'المراجع':'References',want=list.length?[title,...list.map((t,i)=>`[${i+1}] ${t}`)]:[];
  const tail=[...p.children].slice(-want.length);if(old.length==want.length&&want.every((t,i)=>tail[i]==old[i]&&old[i].textContent==t))return;
  old.forEach(e=>e.remove());want.forEach((t,i)=>el(i?'p':'h2',{className:'mq-ref',textContent:t,contentEditable:'false'},p))}
- 
+/* تراجع خاص بتعديلاتنا */
 let stack=[];window.mqClearUndo=()=>stack=[];
 const snap=()=>{const p=page();if(p){stack.push(p.innerHTML);if(stack.length>50)stack.shift()}};
 const back=()=>{const p=page();if(!p||!stack.length)return false;p.innerHTML=stack.pop();refresh();return true};
@@ -51,14 +51,14 @@ const op=f=>{snap();f();refresh()};
 w.addEventListener('input',e=>{const p=page();if(!p||!p.contains(e.target))return;if(e.isTrusted)stack=[];autoDir(p);refs(p)},true);
 addEventListener('keydown',e=>{if(box.hidden||box.dataset.own||!e.ctrlKey||e.shiftKey||e.code!='KeyZ')return;if(back()){e.preventDefault();e.stopPropagation()}},true);
 bar.addEventListener('click',e=>{if(['تراجع','Undo'].includes(e.target.textContent)&&back())e.stopPropagation()},true);
- 
+/* مكان المؤشر */
 let range=null;document.addEventListener('selectionchange',()=>{const s=getSelection(),p=page();if(p&&s.rangeCount&&p.contains(s.anchorNode))range=s.getRangeAt(0).cloneRange()});
 const node=()=>{const p=page();let n=range?.startContainer;if(!p||!n||!p.contains(n))return null;return n.nodeType==1?n:n.parentElement};
 const near=sel=>{const n=node()?.closest(sel);return n&&n!=page()&&page().contains(n)?n:null};
 const block=()=>near('p,h1,h2,h3,li,td,th,div:not(.mq-pg),blockquote');
 const paraDir=d=>{const b=block();if(!b)return alert(T('حط المؤشر جوه الفقرة الأول.','Click inside a paragraph first.'));op(()=>{if(d){b.dir=d;b.dataset.d=1}else delete b.dataset.d;b.style.textAlign=''})};
 const align=a=>{const b=block();if(b)op(()=>b.style.textAlign=a)};
- 
+/* الجداول */
 function table(act){const c=near('td,th');if(act=='new'){const p=page();p.focus();if(range){getSelection().removeAllRanges();getSelection().addRange(range)}document.execCommand('insertHTML',false,'<table>'+('<tr>'+'<td><br></td>'.repeat(3)+'</tr>').repeat(3)+'</table><p><br></p>');return}
  if(!c)return alert(T('حط المؤشر جوه خانة في الجدول.','Click inside a table cell first.'));const t=c.closest('table'),r=c.parentElement,i=c.cellIndex,rtl=getComputedStyle(t).direction=='rtl';
  op(()=>{if(act=='rtl'||act=='ltr'){t.dir=act;t.dataset.d=1}
@@ -67,7 +67,7 @@ function table(act){const c=near('td,th');if(act=='new'){const p=page();p.focus(
   else if(act=='delR')t.rows.length>1?r.remove():t.remove();
   else if(act=='delC'){if(r.cells.length>1)for(const row of[...t.rows])row.cells[i]?.remove();else t.remove()}})}
 const TABLE=()=>[['new',T('جدول جديد','New table')],['rtl',T('اتجاه الجدول: من اليمين','Table: right to left')],['ltr',T('اتجاه الجدول: من الشمال','Table: left to right')],['colR',T('عمود جديد على اليمين','Insert column right')],['colL',T('عمود جديد على الشمال','Insert column left')],['rowU',T('صف جديد فوق','Insert row above')],['rowD',T('صف جديد تحت','Insert row below')],['delC',T('امسح العمود','Delete column')],['delR',T('امسح الصف','Delete row')]];
- 
+/* نوافذ */
 function dialog(title,build,ok){const d=el('div',{className:'mqp-dlg',dir:en()?'ltr':'rtl'},box),f=el('div',{},d);el('b',{textContent:title},f);
  const field=(label,value,type='text',opts)=>{const l=el('label',{textContent:label},f),i=el(opts?'select':'input',{},l);if(opts)for(const[v,t]of opts)el('option',{value:v,textContent:t},i);else i.type=type;if(type=='checkbox')i.checked=value;else i.value=value;return i};
  const done=build(field),close=()=>d.remove();el('button',{textContent:T('تمام','OK'),onclick:()=>{ok(done);close()}},f);el('button',{textContent:T('إلغاء','Cancel'),onclick:close},f);
@@ -84,7 +84,7 @@ function reference(){const p=page();if(!p)return;const r=range?.cloneRange();if(
  const used=[...new Set([...p.querySelectorAll('sup.mq-cite')].map(c=>c.dataset.t))];
  dialog(T('مرجع','Reference'),F=>({old:used.length?F(T('مرجع موجود','Existing'),'','text',[['',T('مرجع جديد','New reference')],...used.map(t=>[t,t.slice(0,50)])]):null,a:F(T('المؤلف','Author'),''),t:F(T('العنوان','Title'),''),y:F(T('السنة','Year'),''),s:F(T('الناشر أو الرابط','Publisher or link'),'')}),
   f=>{const text=f.old?.value||[f.a,f.t,f.y,f.s].map(i=>i.value.trim()).filter(Boolean).join(T('، ',', '));if(!text)return;op(()=>{const c=el('sup',{className:'mq-cite',contentEditable:'false',textContent:'[1]'});c.dataset.t=text;r.collapse(false);r.insertNode(c);r.setStartAfter(c);r.collapse(true);getSelection().removeAllRanges();getSelection().addRange(r)})})}
- 
+/* الأدوات في الشريط */
 function tools(){const p=page();if(!p||box.dataset.own||bar.querySelector('[data-p]'))return;
  for(const e of[...bar.children]){const first=e.tagName=='SELECT'?e.options[0]?.value:'';if(e.tagName=='BUTTON'&&/^⇆|أرقام الصفحات|Page numbers|^جدول$|^Table$|^صف جدول|^\+ Table row/.test(e.textContent)||first=='10')e.remove()}
  const tab=[...bar.querySelectorAll('.mq-tabs button')].findIndex(b=>b.classList.contains('on'));
@@ -95,7 +95,7 @@ function tools(){const p=page();if(!p||box.dataset.own||bar.querySelector('[data
  sel(T('الجدول','Table'),TABLE(),1,table);btn(T('+ مرجع','+ Reference'),1,reference);
  btn(T('إعداد الصفحة','Page setup'),2,setup);btn(T('⇆ اتجاه المستند','⇆ Document direction'),2,()=>{C.dir=docDir()=='rtl'?'ltr':'rtl';store();apply()});
  const s=[...bar.querySelectorAll('select')].find(x=>x.options[0]?.value=='210,297');if(s&&!s.dataset.hooked){s.dataset.hooked=1;s.addEventListener('change',()=>{C.size='';store()})}}
- 
+/* كليك يمين */
 let menu;const shut=()=>{menu?.remove();menu=null};
 w.addEventListener('contextmenu',e=>{const p=page();if(!p||!p.contains(e.target)||e.shiftKey)return;e.preventDefault();shut();
  if(!range||range.collapsed){const r=document.caretRangeFromPoint?.(e.clientX,e.clientY);if(r){getSelection().removeAllRanges();getSelection().addRange(r);range=r}}
@@ -107,7 +107,7 @@ w.addEventListener('contextmenu',e=>{const p=page();if(!p||!p.contains(e.target)
  item(T('+ مرجع','+ Reference'),reference);item(T('إعداد الصفحة','Page setup'),setup);el('small',{textContent:T('Shift + كليك يمين: قايمة المتصفح (ولصق)','Shift + right-click: browser menu (and paste)')},menu);
  menu.style.left=Math.min(e.clientX,innerWidth-menu.offsetWidth-6)+'px';menu.style.top=Math.max(6,Math.min(e.clientY,innerHeight-menu.offsetHeight-6))+'px'});
 addEventListener('pointerdown',e=>{if(menu&&!menu.contains(e.target))shut()},true);addEventListener('keydown',e=>{if(e.key=='Escape')shut()});
- 
+/* تحريك العنوان أو أي بلوك */
 const H=el('div',{className:'mqp-h',hidden:true},box),grip=el('button',{textContent:'⠿'},H),move=el('button',{textContent:'✥'},H);let target=null,busy=false;
 const place=()=>{if(!target?.isConnected){H.hidden=true;return}grip.title=T('اسحب لترتيب الفقرة','Drag to reorder');move.title=T('اسحب لتحريك المكان. دبل كليك يرجعه.','Drag to position. Double-click to reset.');
  const r=target.getBoundingClientRect(),p=page().getBoundingClientRect(),rtl=docDir()=='rtl';H.hidden=r.top<w.getBoundingClientRect().top-4||r.top>w.getBoundingClientRect().bottom-40;H.style.top=r.top+'px';H.style.left=(rtl?Math.min(p.right+4,innerWidth-28):Math.max(p.left-28,0))+'px'};
@@ -122,7 +122,7 @@ pos.begin=()=>{base={x:parseFloat(target.style.left)||0,y:parseFloat(getComputed
 drag(move,pos);move.ondblclick=()=>{if(target)op(()=>{target.style.position=target.style.left=target.style.marginTop=''})};
 const order=m=>{const p=page();drop?.el.classList.remove('mqp-drop');drop=null;for(const c of p.children){if(c==target||c.classList.contains('mq-ref'))continue;const r=c.getBoundingClientRect();if(m.clientY>=r.top&&m.clientY<=r.bottom){drop={el:c,after:m.clientY>r.top+r.height/2};c.classList.add('mqp-drop')}}};
 drag(grip,order,()=>{if(drop){drop.el.classList.remove('mqp-drop');if(!drop.el.getAttribute('class'))drop.el.removeAttribute('class');drop.after?drop.el.after(target):drop.el.before(target);drop=null}});
- 
+/* كل ما «متن» يترسم */
 let last;const tick=()=>{const p=page();if(!p||box.dataset.own){css();H.hidden=true;return}tools();if(p!=last){last=p;stack=[];apply()}};
 new MutationObserver(tick).observe(w,{childList:true});new MutationObserver(tick).observe(box,{attributes:true,attributeFilter:['data-own','hidden']});tick();
 })(0)})();

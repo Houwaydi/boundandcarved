@@ -1,4 +1,4 @@
- 
+// ترجمة إنجليزي إضافية (الخطوة 15). المفتاح = النص العربي بالظبط.
 window.BAC_EN={
 "ابدأ": "Start",
 "الكعب من بره، 3 ملازم «م». المتقطع: الخيط جوه الملزمة. المتصل: باين بره. ولو فيه ملازم أكتر كرر بنفس الترتيب.": "The spine from outside, 3 signatures (S). Dashed: thread inside the signature. Solid: visible outside. For more signatures, repeat in the same order.",
@@ -313,7 +313,7 @@ window.BAC_EN={
 "ابحث عن أداة… Ctrl K": "Search for a tool… Ctrl K"
 };
 
- 
+// الخطوة 15ب: النصوص الطويلة (مكتبة الخياطة، دليل الطابعات والخامات، قاموس المشاكل).
 Object.assign(window.BAC_EN,{
 "كتيب 3 ثقوب | Pamphlet, 3 holes": "Pamphlet stitch, 3 holes",
 "كتيب 5 ثقوب | Pamphlet, 5 holes": "Pamphlet stitch, 5 holes",
@@ -756,7 +756,7 @@ Object.assign(window.BAC_EN,{
 "لوحين وش وضهر من غير غطا للكعب. بيتعمل مع قبطي أو شرايط.": "Front and back boards with no spine covering. Done with Coptic sewing or tapes."
 });
 
- 
+// 15ج: رسايل متغيرة. {} = جزء بيتغير
 window.BAC_MSG=String.raw`ملفات الأداة دي: {} صفحة§Files in this tool: {} pages
 قص كرتونتين {} مم (سمك {})، وشريحة كعب {} مم.§Cut two boards {} mm (thickness {}) and a spine strip {} mm.
 BoundAndCarved   |   الصفحات: {}   |   الورق: {}   ·   HOUWAYDI§BoundAndCarved   |   Pages: {}   |   Paper: {}   ·   HOUWAYDI

@@ -1,4 +1,4 @@
- 
+/* اسطمبات ودفاتر (الخطوة 10). كل المقاسات بالمم. الخطوط والمستطيلات Vector، والكلام والصور بيتحطوا 600dpi. */
 window.BACStamp=()=>(root,hooks)=>{
 const {PDFDocument,rgb}=PDFLib,MM=72/25.4;
 const FONTS={'Mada':'mada','Markazi':'markazi-text','Harmattan':'harmattan','Marhey':'marhey','Rakkas':'rakkas','Scheherazade':'scheherazade-new','Readex Pro':'readex-pro','Alexandria':'alexandria','Plex Arabic':'ibm-plex-sans-arabic','Gulzar':'gulzar',Cairo:'cairo',Tajawal:'tajawal',Amiri:'amiri',Almarai:'almarai',Changa:'changa','El Messiri':'el-messiri','Reem Kufi':'reem-kufi',Lateef:'lateef','Aref Ruqaa':'aref-ruqaa','Noto Naskh Arabic':'noto-naskh-arabic',Lalezar:'lalezar',Roboto:'roboto','Open Sans':'open-sans',Lato:'lato',Montserrat:'montserrat',Poppins:'poppins','Playfair Display':'playfair-display',Merriweather:'merriweather',Oswald:'oswald','Courier Prime':'courier-prime',Caveat:'caveat',Pacifico:'pacifico'};
@@ -26,7 +26,7 @@ function build(){
  const R=(a,b,c,d,lw=.3,col='#333333')=>e.push({k:'r',a,b,c,d,lw,col});
  const D=(a,b,r=.3)=>e.push({k:'d',a,b,r});
  const X=(s,a,b,size=11,al,o={})=>e.push({k:'t',t:s,x:a,y:b,s:size,al:al||(rtl?'right':'left'),f:en?'Lato':'Cairo',c:'#1d232b',...o});
-  
+ /* من ناحية بداية السطر */
  const S=(o=0)=>rtl?x+w-o:x+o,end=()=>page();
  const page=()=>{out.push({W,H,e});e=[]};
  const lines=(gap,top=y+gap,bot=y+h)=>{for(let v=top;v<=bot+.01;v+=gap)L(x,v,x+w,v)};
@@ -57,7 +57,7 @@ function build(){
  else if(k=='stock'){const top=head('كارت صنف|Stock card',['الصنف|Item','الكود|Code']);table(top,y+h-top,[['التاريخ|Date',2],['وارد|In',1],['منصرف|Out',1],['الرصيد|Balance',1],['ملاحظات|Notes',3]],Math.floor((y+h-top)/8)-1);end()}
  else if(k=='labels'){const cols=Math.max(1,Math.floor(w/65)),rows=Math.max(1,Math.floor(h/35)),cw=w/cols,rh=h/rows;for(let i=0;i<cols*rows;i++){const a=x+(i%cols)*cw,b=y+Math.floor(i/cols)*rh;R(a+1,b+1,cw-2,rh-2,.15);X(t('اكتب هنا|Your text'),a+cw/2,b+rh/2+2,13,'center')}end()}
  else if(k=='ship'){R(x,y,w,h/2,.6);['من|From','إلى|To','العنوان|Address','التليفون|Phone','المبلغ|Amount'].forEach((f,i)=>X(t(f)+': ................................',S(4),y+12+i*(h/2-18)/5,14));X('No. {n}',x+w/2,y+h/2-5,12,'center');end()}
- else{  
+ else{ /* إفرادات: خط متصل = قص، متقطع = تني */
   const poly=(pts,dash)=>pts.slice(1).forEach((q,i)=>L(pts[i][0],pts[i][1],q[0],q[1],.25,'#222222',dash));
   let bw=+$('bw').value,bd=+$('bd').value,bh=+$('bh').value,dw,dh,draw;
   if(k=='envDL'||k=='envC6'){const [a,b]=k=='envDL'?[220,110]:[162,114],s=18,top=b*.45,bot=b*.7;dw=a+2*s;dh=top+b+bot;
@@ -71,7 +71,7 @@ function build(){
  pages=out;p=0;sel=null;grp=[];hist=[];redo=[];dirty=false;show()}
 const color=c=>rgb(...[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255));
 const css=(o,px)=>`${o.b?700:400} ${o.s/72*25.4*px}px "st-${o.f}"`;
- 
+/* الجدول عنصر واحد: cw أعمدة بالمم، rh أقل ارتفاع للصف، cells النص */
 const cl=o=>o.k=='tb'?{...o,cw:[...o.cw],rh:[...o.rh],cells:o.cells.map(r=>[...r]),fill:{...o.fill}}:{...o};
 const sum=a=>a.reduce((x,y)=>x+y,0);
 function wrap_(c,str,w){const out=[];for(const part of String(str).split('\n')){let l='';for(const word of part.split(' ')){const t=l?l+' '+word:word;if(l&&c.measureText(t).width/10>w){out.push(l);l=word}else l=t}out.push(l)}return out}
@@ -86,7 +86,7 @@ function edge_(c,o,a,b,t){const g=grid_(c,o),W=sum(o.cw),H=sum(g.h);let x=o.x,y=
  for(let j=0;j<o.cw.length;j++){x+=o.cw[j];if(Math.abs(a-x)<t&&b>o.y-t&&b<o.y+H+t)return{col:j}}
  for(let i=0;i<g.h.length;i++){y+=g.h[i];if(Math.abs(b-y)<t&&a>o.x-t&&a<o.x+W+t)return{row:i,top:y-g.h[i]}}}
 let cur={r:0,c:0};
-function box(c,o){  
+function box(c,o){ /* حدود العنصر بالمم */
  if(o.k=='i')return[o.x,o.y,o.w,o.h];if(o.k=='tb')return[o.x,o.y,sum(o.cw),sum(grid_(c,o).h)];
  if(o.k=='l')return[Math.min(o.a,o.c)-1,Math.min(o.b,o.d)-1,Math.abs(o.c-o.a)+2,Math.abs(o.d-o.b)+2];
  if(o.k=='r')return[o.a,o.b,o.c,o.d];c.font=css(o,10);const ls=o.t.split('\n'),w=Math.max(4,...ls.map(s=>c.measureText(s).width/10)),h=o.s/MM;
@@ -103,12 +103,12 @@ async function show(){const id=++shown,pg=pages[p];await Promise.all([...new Set
  if(marq)c.strokeRect(marq[0]*px,marq[1]*px,(marq[2]-marq[0])*px,(marq[3]-marq[1])*px);
  if(sel&&!grp.length){const [hx,hy]=handle(c,sel);c.setLineDash([]);c.fillStyle='#0a66c2';c.fillRect(hx*px-5,hy*px-5,10,10)}
  $('stc').textContent=`${p+1} / ${pages.length}`;$('stw').textContent=`${pg.W}×${pg.H} mm `+(fit<1?`⚠ الإفراد أكبر من الورقة: كبّر الورق (A3) أو صغّر المقاس. لو نزّلته دلوقتي هيتقص.`:'');
-  
+ /* اللوحة ثابتة مكانها: لو ظهرت واختفت، الورقة بتنط وسط السحب */
  for(const i of['tra','trd','tca','tcd','tfl','tfc'])$(i).disabled=sel?.k!='tb';const tb=sel?.k=='tb',t=sel?.k=='t',ln=sel?.k=='l'||sel?.k=='r';for(const i of['ett','etf','ets','etb'])$(i).disabled=!(t||tb&&i!='ett');$('etc').disabled=!(t||ln||tb);$('etlw').disabled=!(ln||tb);$('etw').disabled=sel?.k!='i';for(const i of['etd','stdp','stcx'])$(i).disabled=!picked().length;$('stu').disabled=!hist.length;$('strd').disabled=!redo.length;
  const put=(i,v)=>{if(document.activeElement!=$(i))$(i).value=v};put('etw',sel?.k=='i'?Math.round(sel.w):'');put('etlw',ln?sel.lw:'');put('ett',t?sel.t:'');if(tb){put('etf',sel.f);put('ets',sel.s);put('etc',sel.c);put('etlw',sel.lw);$('etb').checked=!!sel.b}if(ln)put('etc',sel.col);if(t){put('etf',sel.f);put('ets',sel.s);put('etc',sel.c);$('etb').checked=!!sel.b}}
 const at=ev=>{const r=cv.getBoundingClientRect(),g=pages[p];return[(ev.clientX-r.left)/r.width*g.W,(ev.clientY-r.top)/r.height*g.H]};
 let drag;
- 
+/* الخط يتمسك من قربه، والبرواز من حدوده بس علشان اللي جواه يفضل متاح */
 function hit(c,o,a,b){const q=1.5;
  if(o.k=='l'){const dx=o.c-o.a,dy=o.d-o.b,u=Math.max(0,Math.min(1,((a-o.a)*dx+(b-o.b)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(a-o.a-u*dx,b-o.b-u*dy)<=q}
  if(o.k=='d')return false;const [x,y,w,h]=box(c,o);
@@ -118,7 +118,7 @@ const pos=o=>o.k=='l'||o.k=='r'?[o.a,o.b]:[o.x,o.y];
 function move(o,x,y){if(o.k=='l'){o.c+=x-o.a;o.d+=y-o.b}if(o.k=='l'||o.k=='r'){o.a=x;o.b=y}else{o.x=x;o.y=y}}
 const picked=()=>grp.length?grp:sel?[sel]:[];
 const snap=()=>pages.map(g=>({W:g.W,H:g.H,e:g.e.map(cl)}));
- 
+/* نقطة رجوع. نفس المفتاح ورا بعض بسرعة = خطوة واحدة */
 const mark=(key='')=>{const now=Date.now();if(!key||key!=lastKey||now-lastAt>900){hist.push({s:snap(),p});if(hist.length>60)hist.shift();redo=[]}lastKey=key;lastAt=now;dirty=true};
 const travel=(from,to)=>{const h=from.pop();if(!h)return;to.push({s:snap(),p});pages=h.s;p=h.p;sel=null;grp=[];lastKey='';dirty=true;show()};
 const handle=(c,o)=>{if(o.k=='l')return[o.c,o.d];const [x,y,w,h]=box(c,o);return[x+w,y+h]};
@@ -145,7 +145,7 @@ set('ett',o=>o==sel&&o.k=='t'&&'t',e=>e.value);set('etf',txt('f'),e=>e.value);se
 $('etw').oninput=()=>{const v=+$('etw').value;if(sel?.k!='i'||!(v>=3))return;mark('etw');sel.h*=v/sel.w;sel.w=v;show()};
 const add=(...o)=>{mark();pages[p].e.push(...o);sel=o[0];grp=o.length>1?o:[];show()};
 const newText=(x,y)=>add({k:'t',t:$('stl').value=='en'?'New text':'اكتب هنا',x,y,s:16,al:'center',f:$('stl').value=='en'?'Lato':'Cairo',c:'#1d232b'});
- 
+/* الخانة بتتفعّل قبل ما نحط المؤشر فيها، لأن show بتستنى الخط */
 const edit=()=>{const e=$('ett');e.disabled=false;e.value=sel.t;e.focus();e.select()};
 $('sta').onclick=()=>{newText(pages[p].W/2,pages[p].H/2);edit()};
 cv.ondblclick=ev=>{const [a,b]=at(ev),c=cv.getContext('2d'),o=[...pages[p].e].reverse().find(o=>(o.k=='t'||o.k=='tb')&&hit(c,o,a,b));if(o?.k=='tb'){sel=o;grp=[];cur=cellAt(c,o,a,b);show();typeCell();return}if(o){sel=o;grp=[];show()}else newText(a,b);type()};
@@ -175,7 +175,7 @@ $('sti').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileR
 $('etd').onclick=()=>{pages[p].e=pages[p].e.filter(o=>o!=sel);sel=null;dirty=true;show()};
 $('stpv').onclick=()=>{p=Math.max(0,p-1);sel=null;show()};$('stnx').onclick=()=>{p=Math.min(pages.length-1,p+1);sel=null;show()};$('sts').oninput=show;
 let last={};
- 
+/* الاختيارات اللي بتتحفظ مع التصميم */
 const SET=['stt','stp','sto','stl','stm','sty','stmo','bw','bd','bh','stk','sts','pw','ph'];
 for(const i of['stt','stp','sto','stl','stm','sty','stmo','bw','bd','bh','pw','ph'])$(i).onchange=()=>{if(dirty&&!confirm('التعديلات على الاسطمبة هتتمسح. تكمّل؟')){const e=$(i);e.type=='checkbox'?e.checked=!e.checked:e.value=last[i];return}last[i]=$(i).value;build()};
 for(const i of['stt','stp','stl','stm','sty','stmo','bw','bd','bh','pw','ph'])last[i]=$(i).value;
@@ -194,11 +194,11 @@ $('std').onclick=async()=>{const b=$('std');b.disabled=true;try{
  save(await doc.save(),'BoundAndCarved-'+$('stt').value+'.pdf','application/pdf')}catch(e){alert('حصل خطأ: '+e.message)}b.disabled=false};
 $('stsv').onclick=()=>save(JSON.stringify({bac:'stamp',set:Object.fromEntries(SET.map(i=>[i,i=='sto'?$(i).checked:$(i).value])),fit,pages},(k,v)=>k=='img'?undefined:v),'design.json','application/json');
 $('sto2').onchange=async ev=>{try{const d=JSON.parse(await ev.target.files[0].text());if(d.bac!='stamp')throw 0;for(const g of d.pages)for(const o of g.e)if(o.k=='i')o.img=await load(o.src);for(const i of SET)if(d.set&&i in d.set){const e=$(i);e.type=='checkbox'?e.checked=d.set[i]:e.value=d.set[i];last[i]=e.value}pages=d.pages;p=0;sel=null;grp=[];hist=[];redo=[];fit=d.fit??1;dirty=true;show()}catch{alert('ملف التصميم مش صالح')}ev.target.value=''};
- 
+/* «احفظ مشروع» */
 (window.BACState||={}).stamp={
  get:()=>({set:Object.fromEntries(SET.map(i=>[i,i=='sto'?$(i).checked:$(i).value])),fit,p,dirty,pages:pages.map(g=>({W:g.W,H:g.H,e:g.e.map(({img,...o})=>o)}))}),
  set:async d=>{for(const g of d.pages)for(const o of g.e)if(o.k=='i')o.img=await load(o.src);for(const i of SET){if(!(i in d.set))continue;const e=$(i);e.type=='checkbox'?e.checked=d.set[i]:e.value=d.set[i];last[i]=e.value}pages=d.pages;p=d.p;sel=null;grp=[];hist=[];redo=[];fit=d.fit;dirty=d.dirty;await show()}};
- 
+/* محرر على الشاشة كلها: الأدوات على جنب (بتتسحب لوحدها) والورقة دايماً قدامك */
 root.insertAdjacentHTML('beforeend',`<style>.stw .st{margin:6px 0}
 .stfull{position:fixed!important;inset:0!important;z-index:99999;width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;box-sizing:border-box;overflow:auto!important}
 .stfull .stw{display:grid;grid-template-columns:360px minmax(0,1fr);gap:12px;height:calc(100dvh - 44px)}
@@ -209,13 +209,13 @@ const wrap=document.createElement('div'),side=document.createElement('div'),main
 const nav=$('stpv').parentNode,keys=document.createElement('small');
 keys.textContent='اختصارات: T كلام · L خط · R برواز · G جدول · F تكبير/تصغير · Ctrl+Z تراجع · Ctrl+Y إعادة · Ctrl+C نسخ · Ctrl+V لصق · Ctrl+D تكرار · Ctrl+A تحديد الكل · Ctrl+S حفظ التصميم · PageUp وPageDown للصفحات · Esc خروج · Ctrl+B تقيل · Ctrl+Shift+< > حجم الخط · الجدول: دوس مرتين أو Enter تكتب، Tab الخانة اللي بعدها، Enter اللي تحتها، Shift+Enter سطر جديد';
 side.append($('ett').parentNode,...[...root.querySelectorAll('.st')].filter(e=>e!=nav&&!e.contains($('ett'))),keys,root.querySelector('small'));
- 
+/* أزرار الإضافة والتراجع فوق، تحت خانة الكتابة على طول */
 main.append(nav,cv);wrap.append(side,main);
 const fb=document.createElement('button');fb.id='stfb';fb.textContent='تكبير / تصغير المحرر';nav.prepend(fb);root.prepend(wrap);
 const zoom=BACZoom(cv,main,()=>{endType();show()});nav.append(zoom.bar);
 BACFonts.bind($('etf'));
 $('etfile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const n=await BACFonts.add(f);if(sel?.k=='t'){mark();sel.f=n}await show();$('etf').value=n}catch{alert('ملف الخط مش صالح')}ev.target.value=''};
- 
+/* كتابة على الورقة نفسها */
 let box2=null;const endType=()=>{const t=box2;box2=null;t?.remove()};
 const typeCell=()=>{endType();const o=sel,c=cv.getContext('2d'),g=grid_(c,o),k=cv.getBoundingClientRect().width/pages[p].W,{r,c:j}=cur,t=box2=document.createElement('textarea');
   t.value=o.cells[r][j];t.dir='auto';t.style.cssText=`position:absolute;box-sizing:border-box;z-index:2;left:${cv.offsetLeft-main.scrollLeft+(o.x+sum(o.cw.slice(0,j)))*k}px;top:${cv.offsetTop-main.scrollTop+(o.y+sum(g.h.slice(0,r)))*k}px;width:${o.cw[j]*k}px;height:${Math.max(g.h[r]*k,30)}px;min-height:0;padding:2px;resize:none;background:#fff;color:${o.c};border:2px solid #e08a00;text-align:center;font:${o.b?700:400} ${Math.max(14,o.s/MM*k)}px 'st-${o.f}'`;

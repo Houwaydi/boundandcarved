@@ -1,4 +1,4 @@
- 
+/* ورّاق+: غوص جوه المستند، تكبير، تبويبات، «اطلب أداة»، لقطات، ميزان الكعب، قوالب */
 (function run(n){const box=document.getElementById('mq');if(!box){if(n<400)setTimeout(run,25,n+1);return}
 const $=s=>box.querySelector(s),mk=(t,p={},to)=>{const e=Object.assign(document.createElement(t),p);to&&to.append(e);return e},w=$('#mq-w'),bar=$('#mq-bar');
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));return true}catch{return null}};

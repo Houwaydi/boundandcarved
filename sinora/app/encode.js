@@ -1,4 +1,4 @@
- 
+/* مشفّر MP4 و GIF مكتوب للمشروع (من غير مكتبات خارجية) */
 (()=>{
 const S=window.S,V=S.video,U=S.U;
 const u8=(...a)=>new Uint8Array(a),n2=v=>u8(v>>8,v),n4=v=>u8(v>>>24,v>>>16,v>>>8,v),str=s=>new TextEncoder().encode(s),z=n=>new Uint8Array(n);
@@ -34,7 +34,7 @@ async function mp4(o,progress,stop){if(!window.VideoEncoder)throw Error('no WebC
    for(let i=0;i<buf.length;i+=4096){const n=Math.min(4096,buf.length-i),d=new Float32Array(n*ch);for(let k=0;k<ch;k++)d.set(buf.getChannelData(k).subarray(i,i+n),k*n);const a=new AudioData({format:'f32-planar',sampleRate:sr,numberOfFrames:n,numberOfChannels:ch,timestamp:Math.round(i*1e6/sr),data:d});ae.encode(a);a.close()}
    await ae.flush();if(at.s.length)tracks.push(at)}}
  if(fail)throw fail;return mux(tracks,total)}
- 
+/* GIF: ٢٥٦ لون ثابت، وLZW من غير ضغط (ملف أكبر بس سليم) */
 async function gif(o,progress,stop){const{w:W,h:H}=size(o),w=Math.min(480,W),h=Math.round(H*w/W),fps=10,N=Math.ceil(S.total()*fps);
  const cv=Object.assign(document.createElement('canvas'),{width:w,height:h}),g=cv.getContext('2d',{willReadFrequently:true}),le=v=>u8(v,v>>8);
  const pal=z(768);for(let i=0;i<256;i++)pal.set([(i>>5)*255/7,((i>>2)&7)*255/7,(i&3)*85],i*3);

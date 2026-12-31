@@ -1,4 +1,4 @@
-
+/* الهوية: «غرفة القص» كحلي وكهرماني للمونتاج، و«غرفة العزل» أخضر غامق ونعناعي للصوت */
 @font-face{font-family:H;src:url(../fonts/alexandria-arabic-700-normal.woff2);unicode-range:U+600-6FF}@font-face{font-family:H;src:url(../fonts/alexandria-latin-700-normal.woff2);unicode-range:U+0-FF}
 @font-face{font-family:B;src:url(../fonts/almarai-arabic-400-normal.woff2);unicode-range:U+600-6FF}@font-face{font-family:B;src:url(../fonts/almarai-latin-400-normal.woff2);unicode-range:U+0-FF}
 :root{--bg:#0c0e18;--panel:#141728;--raise:#1d2138;--line:#2b3050;--text:#eef0fa;--dim:#8f96b8;--acc:#ffb547;--acc2:#5ef2c4;--ink:#1a1204;--lw:250px;--rw:270px;--th:330px}
@@ -117,7 +117,7 @@ body.razor .clip{cursor:crosshair}.still .clip{transition:none}
 #marquee{display:none;position:absolute;z-index:6;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);pointer-events:none}
 #emptyhint{position:sticky;left:200px;width:max-content;max-width:calc(100% - 220px);margin-top:-40px;color:var(--dim);border:1px dashed var(--line);border-radius:10px;padding:4px 14px;pointer-events:none;direction:rtl;z-index:3}
 
-
+/* درج الملاحظات */
 #notes{--nw:300px;position:fixed;top:52px;bottom:8px;inset-inline-end:0;width:var(--nw);z-index:20;transform:translateX(-100%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 [dir=ltr] #notes{transform:translateX(100%)}#notes.open,[dir=ltr] #notes.open{transform:none}#notes.sizing{transition:none}
 #notes .grip{position:absolute;top:38%;inset-inline-end:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 3px;border-radius:0;border-start-start-radius:12px;border-end-start-radius:12px;background:var(--raise);touch-action:none;cursor:ew-resize}#notes .grip span{writing-mode:vertical-rl;font-size:11px}

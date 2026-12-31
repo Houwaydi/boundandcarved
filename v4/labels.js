@@ -1,4 +1,4 @@
- 
+/* قصاصات للقص (لوجو، دواير، صور، صلاحية) + درج الوصول السريع */
 (()=>{
 const el=(t,p={},to)=>{const e=Object.assign(document.createElement(t),p);to&&to.append(e);return e};
 el('style',{textContent:`#lb{position:fixed;inset:var(--bac-top,56px) 0 0;inset-inline-start:88px;z-index:20;background:var(--bg);color:var(--ink);overflow:auto;padding:16px 16px 90px}.dw-r #lb{inset-inline-start:0}#lb label{display:inline-flex;flex-direction:column;gap:3px;margin:0 0 8px 10px}#lb input,#lb select{width:150px}#lb canvas{display:block;max-width:100%;max-height:75vh;border:1px solid var(--line);background:#fff;touch-action:none;margin-top:10px;direction:ltr}#qa{position:fixed;left:0;top:30%;z-index:100000;display:flex;align-items:start;direction:ltr}#qa>div{display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--thread);padding:8px;width:170px;direction:rtl}#qa button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px}#qa>button{border-color:var(--thread);color:var(--thread);border-radius:0 8px 8px 0;padding:12px 5px}@media(max-width:760px){#lb{inset-inline-start:0}}`},document.head);
@@ -8,7 +8,7 @@ box.innerHTML=`<h2>قصاصات للقص</h2><label>مقاس جاهز<select id=
 const $=i=>box.querySelector('#lb-'+i),cv=$('c'),K=4;let items=[],sel=-1,img=null,drag=null;
 const num=(i,d)=>Math.max(0,+$(i).value||d),page=()=>$('a').value.split(',').map(Number),dim=()=>[Math.max(5,num('w',50)),Math.max(5,num('h',50)),$('s').value];
 const date=v=>v?v.split('-').reverse().join('/'):'';
- 
+/* رسمة قصاصة واحدة بمقياس k بكسل لكل مم */
 const art=(x,w,h,s,k)=>{x.save();x.scale(k,k);x.beginPath();s=='o'?x.ellipse(w/2,h/2,w/2,h/2,0,0,7):x.rect(0,0,w,h);x.save();x.clip();x.fillStyle='#fff';x.fillRect(0,0,w,h);
  const lines=[$('t').value,$('d1').value&&'إنتاج: '+date($('d1').value),$('d2').value&&'صالح حتى: '+date($('d2').value)].filter(Boolean),fs=Math.min(h/9,w/11),th=lines.length*fs*1.35;
  if(img){const ih=h-th,r=th?Math.min(w*.8/img.width,ih*.8/img.height):Math.max(w/img.width,h/img.height);x.drawImage(img,(w-img.width*r)/2,((th?ih:h)-img.height*r)/2,img.width*r,img.height*r)}
@@ -29,7 +29,7 @@ $('pdf').onclick=async()=>{const [W,H]=page(),[w,h,s]=dim(),M=72/25.4,c=el('canv
  const u=URL.createObjectURL(new Blob([await doc.save()],{type:'application/pdf'}));el('a',{href:u,download:'cut-labels.pdf'}).click();setTimeout(()=>URL.revokeObjectURL(u),5000)};
 window.bacLabels=()=>{box.hidden=false;if(!items.length)fill();else draw()};
 addEventListener('click',e=>{if(!e.target.closest('#quickset')&&e.target.closest('#rail button,#tb button,#hits button'))box.hidden=true},true);
- 
+/* درج الوصول السريع */
 const qa=el('div',{id:'qa'},document.body),list=el('div',{hidden:true},qa),tab=el('button',{type:'button',textContent:'⚡',title:'وصول سريع (Alt+Q)'},qa);tab.onclick=()=>list.hidden=!list.hidden;
 const go=n=>{list.hidden=true;document.querySelector('#rail button').click();[...document.querySelectorAll('#h4 .cols button')].find(b=>b.textContent==n)?.click()};
 for(const n of['تجهيز الصفحات','البوكليت والملازم','حاسبة الورق','قصاصات للقص','محرر الصور','صور وكروت','اسطمبات ودفاتر','مدير الطباعة'])el('button',{type:'button',textContent:n,onclick:()=>go(n)},list);

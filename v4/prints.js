@@ -1,9 +1,9 @@
-
-
+/* المطبوعات: مطويات (9أ)، صور وكروت (9ب)، بوستر وبانر (9ج).
+   كل الملفات بتتحط في PDF الناتج زي ما هي (embedPage): من غير إعادة ضغط. */
 window.BACPrint=kind=>(root,hooks)=>{
 const {PDFDocument,StandardFonts,rgb,degrees,pushGraphicsState:q,popGraphicsState:Q,rectangle:re,clip,endPath}=PDFLib,
  {tr,en,EN}=hooks,T=(a,e)=>en()?e:a,MM=72/25.4;
- 
+/* كل نص ثابت مكتوب «عربي|English» */
 const L=s=>{const [a,e]=s.split('|');if(e)EN[a]=e;return a};
 const opt=list=>list.map(([v,t])=>`<option value="${v}">${L(t)}</option>`).join('');
 const sel=(id,t,list)=>`<label>${L(t)} <select id="${id}">${opt(list)}</select></label>`;
@@ -26,7 +26,7 @@ else if(kind=='cards'){title=L('صور وكروت على الورقة|Photos and
   `<span id="typec" hidden>${num('cw','عرض مم|Width mm',50,5,1000,.1)} ${num('ch','طول مم|Height mm',50,5,1000,.1)}</span>`+paper('pp','الورق|Paper',[['210,297','A4|A4'],['297,420','A3|A3'],['102,152','10×15 سم|10×15 cm'],['330,480','33 × 48 سم|33 × 48 cm'],['c','مخصص|Custom']]))+
  row(num('n','عدد النسخ من كل صورة (0 = املا ورقة)|Copies of each (0 = fill a sheet)',0,0,1000)+num('mar','هامش الورقة مم|Sheet margin mm',5,0,50)+num('gap','المسافة بينهم مم|Gap mm',3,0,50)+chk('mk','خطوط القص|Cut marks',true))+
  row(sel('fit','الملاءمة|Fit',[['fill','املا المقاس (بيقص)|Fill (crops)'],['in','الصورة كاملة|Whole image']])+`<label>${L('مكان القص أفقي|Crop left / right')} <input id="px" type="range" min="0" max="100" value="50"></label><label>${L('رأسي|Up / down')} <input id="py" type="range" min="0" max="100" value="50"></label>`+num('zm','تقريب %|Zoom %',100,100,400,5))+
- row(`<label>${L('الكتابة تحت الصور (سطر لكل صورة، أو سطر واحد للكل)|Captions')} <textarea data-id="cap" rows="3" dir="auto"></textarea></label>`+sel('cf','الخط|Font',[['Cairo','Cairo'],['Amiri','Amiri'],['Tajawal','Tajawal'],['Lalezar','Lalezar'],['Aref Ruqaa','رقعة|Ruqaa']])+num('cs','حجم الخط مم|Text mm',3.5,1,20,.5)+sel('cp','مكان الكتابة|Position',[['under','شريط تحت الصورة|Strip below'],['on','فوق الصورة من تحت|On the photo']])+chk('ad','أرقام عربي ١٢٣|Arabic digits',true))+
+ row(`<label>${L('الكتابة تحت الصور (Enter لسطر جديد، وسطر فاضي يفصل كلام صورة عن التانية)|Captions (Enter = new line, empty line = next photo)')} <textarea data-id="cap" rows="3" dir="auto"></textarea></label>`+sel('cf','الخط|Font',[['Cairo','Cairo'],['Amiri','Amiri'],['Tajawal','Tajawal'],['Lalezar','Lalezar'],['Aref Ruqaa','رقعة|Ruqaa']])+num('cs','حجم الخط مم|Text mm',3.5,1,20,.5)+sel('cp','مكان الكتابة|Position',[['under','شريط تحت الصورة|Strip below'],['on','فوق الصورة من تحت|On the photo']])+chk('ad','أرقام عربي ١٢٣|Arabic digits',true))+
  row(num('fw','سمك البرواز مم|Frame mm',0,0,8,.25)+`<label>${L('لون البرواز|Frame colour')} <input data-id="fc" type="color" value="#ffffff"></label><label>${L('كلمة المكتبة على كل صورة|Shop mark')} <input data-id="wm" dir="auto"></label><label>${L('أو لوجو|Or logo')} <input data-id="lg" type="file" accept="image/*"></label>`+num('wo','وضوح العلامة %|Mark opacity',35,5,100,5))+
  row(num('br','الإضاءة %|Brightness',100,60,150,2)+num('ct','التباين %|Contrast',100,60,150,2)+num('sa','تشبع اللون %|Saturation',100,0,150,2)+num('sh','حِدّة خفيفة 0-10|Sharpen',0,0,10,1)+chk('au','ظبط إضاءة تلقائي|Auto levels',false))+
  `<div data-id="gd" style="display:flex;gap:12px;align-items:center;margin:8px 0"></div>`+
@@ -39,7 +39,7 @@ else{title=L('بوستر وبانر|Poster and banner');body=
 
 root.classList.add('pr');
 root.innerHTML=`<h3>${title}</h3>${body}<p data-id="msg" role="status"></p>${row(`<button type="button" data-id="save">${L(kind=='poster'?'نزّل ورق التقسيم|Download tiles':'نزّل PDF|Download PDF')}</button>${kind=='poster'?`<button type="button" data-id="full">${L('نزّل ملف واحد بالمقاس الكامل (للمطبعة)|Download full-size PDF (print shop)')}</button>`:''}<button type="button" data-id="clr">${L('فرّغ|Clear')}</button>`)}<div class="pr-v"></div><p></p>`;
- 
+/* معرّفات جوه كل أداة لوحدها علشان ما تتخانقش مع باقي الصفحة */
 root.querySelectorAll('[id]').forEach(e=>{e.dataset.id=e.id;e.removeAttribute('id')});
 const $=id=>root.querySelector(`[data-id="${id}"]`),v=id=>$(id).value,n=id=>{const e=$(id),x=Number(e.value);return Math.min(+e.max,Math.max(+e.min,isFinite(x)?x:0))},on=id=>$(id).checked,
  say=(a,e)=>$('msg').textContent=a?T(a,e):'';
@@ -51,13 +51,13 @@ async function read(list){const out=[];
   try{const bytes=f.type.startsWith('image/')?await hooks.imgPdf(f):new Uint8Array(await f.arrayBuffer());const d=await PDFDocument.load(bytes);out.push(...d.getPages())}
   catch(_){throw Error(T('ماقدرتش أفتح '+f.name+' (ممكن عليه باسورد).','Could not open '+f.name+' (password?).'))}}
  return out}
- 
+/* بيدخّل الصفحة في الملف الناتج مرة واحدة ويرجّع مقاسها زي ما بتتعرض */
 async function embed(out,cache,pg){if(!pg)return null;let s=cache.get(pg);if(s!==undefined)return s;
  const c=pg.getCropBox(),r=((pg.getRotation().angle%360)+360)%360;
  if(pg.node.Contents()){const [e]=await out.embedPages([pg],[{left:c.x,bottom:c.y,right:c.x+c.width,top:c.y+c.height}]);s={e,r,w:r%180?c.height:c.width,h:r%180?c.width:c.height}}
- else s=null;  
+ else s=null; /* صفحة فاضية */
  cache.set(pg,s);return s}
- 
+/* box و cut بالنقط، وأصلهم تحت على الشمال */
 function place(p,s,[x,y,w,h],mode,pos=[.5,.5,1],cut=[x,y,w,h]){if(!s)return;
  const k=(mode=='fill'?Math.max:Math.min)(w/s.w,h/s.h)*pos[2],dw=s.w*k,dh=s.h*k,X=x+(w-dw)*pos[0],Y=y+(h-dh)*(1-pos[1]),
   [ox,oy]={0:[X,Y],90:[X,Y+dh],180:[X+dw,Y+dh],270:[X+dw,Y]}[s.r];
@@ -66,8 +66,8 @@ function place(p,s,[x,y,w,h],mode,pos=[.5,.5,1],cut=[x,y,w,h]){if(!s)return;
  p.pushOperators(Q())}
 const gray=rgb(.45,.45,.45),line=(p,x1,y1,x2,y2,dash)=>p.drawLine({start:{x:x1,y:y1},end:{x:x2,y:y2},thickness:.4,color:gray,...(dash?{dashArray:[3,3]}:{})});
 
- 
- 
+/* ---------- 9أ المطويات ---------- */
+/* الترتيب هنا للكتاب الإنجليزي: وش برّه ووش جوّه من الشمال لليمين. العربي مراية منه. */
 const FOLDS={flat:{out:[1],in:[2],w:W=>[W]},bi:{out:[4,1],in:[2,3],w:W=>[W/2,W/2]},
  tri:{out:[2,6,1],in:[3,4,5],w:W=>{const a=(W+2)/3;return[a-2,a,a]}},z:{out:[5,4,1],in:[2,3,6],w:W=>[W/3,W/3,W/3]},
  gate:{out:[2,6,1],in:[3,4,5],w:W=>{const c=(W+2)/2,f=c/2-1;return[f,c,f]}},roll:{out:[3,2,8,1],in:[4,5,6,7],w:W=>{const a=(W+6)/4;return[a-4,a-2,a,a]}}};
@@ -79,7 +79,7 @@ async function fold(){const {W,H,sides}=layout(),out=await PDFDocument.create(),
   if(v('src')=='side')place(p,await embed(out,cache,front[i]),[0,0,W*MM,H*MM],v('fit'));
   else{let x=0;for(let k=0;k<s.ids.length;k++){const w=s.ws[k],id=s.ids[k];
     if(front.length)place(p,await embed(out,cache,front[id-1]),[(x+m)*MM,m*MM,Math.max(1,w-2*m)*MM,Math.max(1,H-2*m)*MM],v('fit'),undefined,v('fit')=='fill'?[x*MM,m*MM,w*MM,Math.max(1,H-2*m)*MM]:undefined);
-    else p.drawText(String(id),{x:(x+w/2)*MM-10,y:H/2*MM-10,size:40,font,color:gray});  
+    else p.drawText(String(id),{x:(x+w/2)*MM-10,y:H/2*MM-10,size:40,font,color:gray}); /* نموذج مرقّم للتجربة */
     x+=w}}
   if(on('mk')){let x=0;for(const w of s.ws.slice(0,-1)){x+=w;line(p,x*MM,0,x*MM,4*MM);line(p,x*MM,(H-4)*MM,x*MM,H*MM)}}}
  const need=v('src')=='side'?2:Math.max(...sides.flatMap(s=>s.ids));
@@ -89,7 +89,7 @@ async function fold(){const {W,H,sides}=layout(),out=await PDFDocument.create(),
  const info=!front.length?['نموذج مرقّم.','Numbered dummy.']:front.length<need?[`محتاج ${need} صفحة، وعندك ${front.length}. الباقي فاضي.`,`${need} pages needed, ${front.length} added.`]:front.length>need?[`أول ${need} صفحة بس هي المستخدمة.`,`Only the first ${need} pages are used.`]:['',''];
  return{out,info}}
 
- 
+/* إضافات الصور: تحسين من غير تقليل دقة (PNG بنفس البكسلات)، كتابة وبرواز وعلامة */
 const full_=x=>full=x;let logo=null,full=false;const small=new Map();
 const load=f=>createImageBitmap(f);
 async function enhance(f){const br=n('br'),ct=n('ct'),sa=n('sa'),sh=n('sh'),au=on('au');
@@ -104,18 +104,18 @@ async function enhance(f){const br=n('br'),ct=n('ct'),sa=n('sa'),sh=n('sh'),au=o
   if(sh){const o=d.slice(),a=sh/25;for(let i=W;i<d.length-W;i+=4)for(let j=0;j<3;j++){const q=i+j;d[q]=o[q]+a*(4*o[q]-o[q-4]-o[q+4]-o[q-W]-o[q+W])}}
   x.putImageData(im,0,0)}
  const png=await new Promise(r=>c.toBlob(r,'image/png'));const r=new File([png],f.name,{type:'image/png'});if(!full){if(small.size>20)small.clear();small.set(key,r)}return r}
- 
+/* طبقة شفافة 600dpi تقريبا: برواز + كتابة + علامة */
 async function overlay(out,cw,ch,strip,text){const k=24,c=document.createElement('canvas');c.width=Math.round(cw*k);c.height=Math.round((ch+strip)*k);
  const x=c.getContext('2d'),W=c.width,H=ch*k,fw=n('fw')*k,fs=n('cs')*k,font=`${fs}px "${v('cf')}"`,wm=$('wm').value.trim();
  if(fw){x.strokeStyle=v('fc');x.lineWidth=fw;x.strokeRect(fw/2,fw/2,W-fw,H-fw)}
  if(on('ad'))text=text.replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
  await document.fonts.load(font,text+wm||'ا');x.textAlign='center';x.textBaseline='middle';x.font=font;
- if(text){const y=strip?H+strip*k/2:H-fw-fs;if(!strip){x.lineWidth=fs/6;x.strokeStyle='#fff';x.strokeText(text,W/2,y,W*.94)}x.fillStyle='#000';x.fillText(text,W/2,y,W*.94)}
+ if(text){const t=text.split('\n'),lh=fs*1.2,y0=strip?H+strip*k/2-(t.length-1)*lh/2:H-fw-fs-(t.length-1)*lh;t.forEach((s,i)=>{const y=y0+i*lh;if(!strip){x.lineWidth=fs/6;x.strokeStyle='#fff';x.strokeText(s,W/2,y,W*.94)}x.fillStyle='#000';x.fillText(s,W/2,y,W*.94)})}
  x.globalAlpha=n('wo')/100;
  if(logo){const lw=W*.22,lh=lw*logo.height/logo.width;x.drawImage(logo,fw+k,H-fw-k-lh,lw,lh)}
  else if(wm){x.textAlign='left';x.font=`${W*.07}px "${v('cf')}"`;x.lineWidth=W*.008;x.strokeStyle='#000';x.strokeText(wm,fw+k,H-fw-W*.06);x.fillStyle='#fff';x.fillText(wm,fw+k,H-fw-W*.06)}
  return out.embedPng(c.toDataURL('image/png'))}
- 
+/* الرسمة بالمم بنفس نسبة المقاس علشان ما تتمطش. القيم: [ارتفاع الراس، النص] */
 function guide(){const g=$('gd');if(!g)return;const t=v('type'),
  G={'35,45':[34,'ICAO: من الدقن لأعلى الراس 32–36 مم (بريطانيا بتطلب 29–34). خلفية فاتحة سادة.'],'51,51':[30,'أمريكا 2×2: الراس 25–35 مم، وخلفية بيضا أو أوف وايت.'],'40,60':[36,'4×6 سم: مفيش قاعدة واحدة. ده تقسيم مقترح: الراس والكتاف وأول الصدر.'],'30,40':[27,'3×4 سم: تقسيم مقترح، الوش واخد أغلب الصورة.'],'25,30':[21,'2.5×3 سم: تقسيم مقترح لمقاس صغير.']}[t];
  if(!G){g.innerHTML='';return}
@@ -123,13 +123,13 @@ function guide(){const g=$('gd');if(!g)return;const t=v('type'),
  head=`M${f(c)} ${f(top)}C${f(c+r*1.3)} ${f(top)} ${f(c+r*1.15)} ${f(top+h*.72)} ${f(c)} ${f(chin)}C${f(c-r*1.15)} ${f(top+h*.72)} ${f(c-r*1.3)} ${f(top)} ${f(c)} ${f(top)}Z`,
  side=d=>`M${f(c+d*r*.55)} ${f(chin-h*.08)}L${f(c+d*r*.6)} ${f(chin+h*.1)}Q${f(c+d*W*.44)} ${f(chin+h*.18)} ${f(c+d*W*.47)} ${H}`;
  g.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="170" width="${f(170*W/H)}" role="img" aria-label="تقسيم الصورة" fill="none" stroke="currentColor" stroke-width="${f(H/110)}" style="flex:none"><rect width="${W}" height="${H}"/><path d="${head} ${side(1)} ${side(-1)}"/><path d="M0 ${f(top)}H${W}M0 ${f(chin)}H${W}" stroke="#e8a33d" stroke-dasharray="2 1.5"/></svg><p>${tip}<br>الخطين البرتقالي: أعلى الراس والدقن. اتأكد من شرط الجهة المطلوبة.</p>`}
- 
+/* ---------- 9ب صور وكروت ---------- */
 async function cards(){if(!front.length)return null;
  const [cw,ch]=size('type','cw','ch'),[pw,ph]=size('pp','ppw','pph'),m=n('mar'),g=n('gap'),marks=on('mk');
- const caps=$('cap').value.split('\n').map(t=>t.trim()),strip=caps.some(Boolean)&&v('cp')=='under'?n('cs')*1.7:0,deco=caps.some(Boolean)||n('fw')||logo||$('wm').value.trim();
+ const caps=$('cap').value.replace(/\r/g,'').split(/\n[ \t]*\n/).map(t=>t.trim()),strip=caps.some(Boolean)&&v('cp')=='under'?n('cs')*(.5+1.2*Math.max(...caps.map(t=>t.split('\n').length))):0,deco=caps.some(Boolean)||n('fw')||logo||$('wm').value.trim();
  let pages=front;const better=[];let any=false;for(const f of kept.f){const e=await enhance(f);any||=!!e;better.push(e||f)}if(any)pages=await read(better);
  const grid=(W,H,w,h)=>({W,H,w,h,c:Math.max(0,Math.floor((W-2*m+g+.01)/(w+g))),r:Math.max(0,Math.floor((H-2*m+g+.01)/(h+g)))});
-  
+ /* بنجرّب الورقة بالطول والعرض والقطعة ملفوفة، وناخد الأكتر */
  let best;for(const [W,H] of [[pw,ph],[ph,pw]])for(const [w,h,turned] of [[cw,ch+strip,false],[ch+strip,cw,true]]){const t={...grid(W,H,w,h),turned};if(!best||t.c*t.r>best.c*best.r)best=t}
  const {W,H,w,h,c,r,turned}=best,per=c*r;if(!per)throw Error(T('المقاس أكبر من الورقة. قلل الهامش أو كبّر الورق.','The item does not fit on the sheet.'));
  const copies=n('n'),items=copies?front.flatMap((_,i)=>Array(copies).fill(i)):front.length==1?Array(per).fill(0):front.flatMap((_,i)=>Array(Math.max(1,Math.floor(per/front.length))).fill(i));
@@ -139,12 +139,12 @@ async function cards(){if(!front.length)return null;
  const sheet=async(chunk,isBack)=>{const p=out.addPage([W*MM,H*MM]);
   for(const [k,i] of chunk.entries()){const col=isBack?c-1-k%c:k%c,row=Math.floor(k/c),x=x0+col*(w+g),y=H-y0-row*(h+g)-h;
    let s=await embed(out,cache,isBack?(back[i]||back[0]):pages[i]);
-    
+   /* لو القطعة اتلفّت على الورقة، التصميم بيتلف معاها (والضهر بالعكس علشان يطلع مظبوط) */
    if(s&&turned){const d=isBack?270:90;s={...s,r:(s.r+d)%360,w:s.h,h:s.w}}
    const z=isBack?0:strip;place(p,s,turned?[(x+z)*MM,y*MM,(w-z)*MM,h*MM]:[x*MM,(y+z)*MM,w*MM,(h-z)*MM],v('fit'),pos);
    if(deco&&!isBack){const t=caps.length==1?caps[0]:caps[i]||'';if(!ov.has(t))ov.set(t,await overlay(out,cw,ch,strip,t));const im=ov.get(t);p.drawImage(im,turned?{x:x*MM,y:(y+h)*MM,width:h*MM,height:w*MM,rotate:degrees(-90)}:{x:x*MM,y:y*MM,width:w*MM,height:h*MM})}}
   if(marks&&!isBack){const xs=new Set,ys=new Set;for(let i=0;i<c;i++)xs.add(x0+i*(w+g)).add(x0+i*(w+g)+w);for(let j=0;j<r;j++)ys.add(y0+j*(h+g)).add(y0+j*(h+g)+h);
-    
+   /* العلامات برّه منطقة الصور علشان ما تعلّمش عليها */
    const lx=Math.min(5,x0),ly=Math.min(5,y0);
    for(const x of xs){line(p,x*MM,(y0-ly)*MM,x*MM,y0*MM);line(p,x*MM,(H-y0)*MM,x*MM,(H-y0+ly)*MM)}
    for(const y of ys){line(p,(x0-lx)*MM,y*MM,x0*MM,y*MM);line(p,(W-x0)*MM,y*MM,(W-x0+lx)*MM,y*MM)}}};
@@ -153,7 +153,7 @@ async function cards(){if(!front.length)return null;
  return{out,info:[`${per} في الورقة (${c}×${r})، ${items.length} قطعة على ${sheets} ورقة.${back.length?` الوشين: القلب على الحافة ${flip[0]}.`:''}${marks&&Math.min(x0,y0)<2?' الهامش صغير فخطوط القص مش هتبان كلها.':''}`,
   `${per} per sheet (${c}×${r}), ${items.length} items on ${sheets} sheet(s).${back.length?` Duplex: flip on ${flip[1]} edge.`:''}`]}}
 
- 
+/* ---------- 9ج بوستر وبانر ---------- */
 function tiling(){const [W,H]=size('type','cw','ch'),[a,b]=size('pp','ppw','pph'),m=n('mar'),o=n('gap');let best;
  for(const [pw,ph] of [[a,b],[b,a]]){const uw=pw-2*m,uh=ph-2*m;if(uw<=o+10||uh<=o+10)continue;
   const c=Math.max(1,Math.ceil((W-o)/(uw-o)-1e-6)),r=Math.max(1,Math.ceil((H-o)/(uh-o)-1e-6));if(!best||c*r<best.c*best.r)best={pw,ph,uw,uh,c,r}}
@@ -164,7 +164,7 @@ async function poster(full){if(!front.length)return null;const t=tiling(),{W,H,m
  if(c*r>400)throw Error(T(`هيطلعوا ${c*r} ورقة. كبّر ورق التقسيم أو صغّر المقاس.`,`That is ${c*r} sheets. Use bigger paper or a smaller size.`));
  const font=await out.embedFont(StandardFonts.Helvetica);
  for(let j=0;j<r;j++)for(let i=0;i<c;i++){const p=out.addPage([pw*MM,ph*MM]),left=i*(uw-o),top=j*(uh-o),
-   vw=Math.min(uw,W-left),vh=Math.min(uh,H-top),x=m-left,y=ph-m-H+top;  
+   vw=Math.min(uw,W-left),vh=Math.min(uh,H-top),x=m-left,y=ph-m-H+top; /* موضع التصميم كله بالنسبة للورقة */
   place(p,s,[x*MM,y*MM,W*MM,H*MM],v('fit'),undefined,[m*MM,(ph-m-vh)*MM,vw*MM,vh*MM]);
   if(on('mk')){const l=m*MM,rt=(m+vw)*MM,tp=(ph-m)*MM,bt=(ph-m-vh)*MM,k=Math.min(m,6)*MM;
    for(const X of[l,rt]){line(p,X,tp,X,tp+k);line(p,X,bt,X,bt-k)}for(const Y of[tp,bt]){line(p,l,Y,l-k,Y);line(p,rt,Y,rt+k,Y)}
@@ -173,7 +173,7 @@ async function poster(full){if(!front.length)return null;const t=tiling(),{W,H,m
  return{out,info:[`${c*r} ورقة (${c} أعمدة × ${r} صفوف). اطبع بمقاس 100% (Actual size)، قص عند العلامات، والزق كل قطعة فوق الخط المتقطع. A = الصف الأول، و1 = أول قطعة من الشمال.`,
   `${c*r} sheets (${c} × ${r}). Print at 100%, trim at the marks, glue over the dashed line. A = top row, 1 = leftmost.`]}}
 
- 
+/* ---------- المعاينة والتنزيل ---------- */
 const make={fold,cards,poster}[kind];
 let turn=0,timer,chain=Promise.resolve();
 async function preview(){const me=++turn,box=root.querySelector('.pr-v');

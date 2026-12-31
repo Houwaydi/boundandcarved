@@ -1,4 +1,4 @@
- 
+/* SINORA — المعاينة والرسم وتصدير الفيديو والنقل (تشغيل/إيقاف) */
 (()=>{
 const{$,U,L,h,clamp,toast}=S;
 const cv=h('canvas',{id:'screen'}),pool=new Map(),imgs=new Map();
@@ -14,7 +14,7 @@ function syncPlayers(){let waiting=false;for(const t of S.P.tracks){if(t.type!='
  if(U.playing){if(v.paused)v.play().catch(()=>{})}else v.pause();if(v.readyState<2||v.seeking)waiting=true}return waiting}
 const LOOK={light:['brightness',1,''],contrast:['contrast',1,''],sat:['saturate',1,''],sepia:['sepia',0,''],gray:['grayscale',0,''],blur:['blur',0,'px'],hue:['hue-rotate',0,'deg'],invert:['invert',0,'']};
 const filterOf=(c,scale=1)=>Object.entries(LOOK).map(([k,[f,d,u]])=>{const v=c.look[k]??d;return v==d?'':`${f}(${k=='blur'?v*scale:v}${u})`}).join(' ')||'none';
- 
+/* الحركات: دخول وخروج على نص ثانية، وحركة مستمرة طول المقطع */
 function motion(c,t,W,H){const r={a:1,dx:0,dy:0,s:1,rot:0},p=t-c.at,d=Math.min(.6,c.dur/2),ease=x=>1-Math.pow(1-clamp(x,0,1),3);
  for(const[kind,k]of[[c.anim.in,ease(p/d)],[c.anim.out,ease((c.dur-p)/d)]]){if(!kind||k>=1)continue;const q=1-k;
   if(kind=='fade')r.a*=k;else if(kind=='right')r.dx+=W*q;else if(kind=='left')r.dx-=W*q;else if(kind=='up')r.dy-=H*q;else if(kind=='down')r.dy+=H*q;
@@ -22,7 +22,7 @@ function motion(c,t,W,H){const r={a:1,dx:0,dy:0,s:1,rot:0},p=t-c.at,d=Math.min(.
  const x=c.dur?p/c.dur:0,m=c.anim.move;
  if(m=='kenin')r.s*=1+.18*x;else if(m=='kenout')r.s*=1.18-.18*x;else if(m=='panr')(r.s*=1.15,r.dx+=W*.07*(x*2-1));else if(m=='float')r.dy+=Math.sin(p*2)*H*.015;else if(m=='pulse')r.s*=1+Math.sin(p*5)*.03;else if(m=='shake')(r.dx+=Math.sin(p*47)*W*.004,r.dy+=Math.cos(p*53)*H*.004);
  return r}
- 
+/* مقاس العنصر قبل التحويلات */
 function sizeOf(g,c,t,W,H){if(c.type=='text'){const s=c.size*H;g.font=`700 ${s}px H,B,sans-serif`;return[g.measureText(c.text||' ').width+s*.5,s*1.5]}
  if(c.type=='rect')return c.wide?[W,c.size*H*1.6]:[c.size*H*4,c.size*H*2.4];if(c.type=='circle'||c.type=='star'||c.type=='tri'||c.type=='square'||c.type=='frame')return[c.size*H*3,c.size*H*3];if(c.type=='line')return[c.size*H*8,c.size*H*.2];
  const m=S.media(c.m);if(!m||!m.url)return[0,0];const src=m.type=='image'?img(m):player(t),sw=src.videoWidth||src.naturalWidth||m.w,sh=src.videoHeight||src.naturalHeight||m.h;if(!sw)return[0,0];
@@ -43,7 +43,7 @@ let out;
 function draw(){if(rec){paint(out.getContext('2d'),out.width,out.height,U.time)}if(!cv.isConnected||S.P.mode=='audio')return;const g=cv.getContext('2d');paint(g,cv.width,cv.height,U.time);
  if(!U.playing)for(const id of U.sel){const x=S.find(id);if(!x||x.t.type!='video'||x.t.hide||!(U.time>=x.c.at&&U.time<x.c.at+x.c.dur))continue;const[w,hh]=sizeOf(g,x.c,x.t,cv.width,cv.height),s=x.c.tx.s||1;
   g.save();g.translate(cv.width*(.5+(x.c.tx.x||0)),cv.height*(.5+(x.c.tx.y||0)));g.rotate((x.c.tx.rot||0)*Math.PI/180);const W=w*s,H=hh*s;g.strokeStyle='#fff';g.lineWidth=2;g.setLineDash([7,5]);g.strokeRect(-W/2,-H/2,W,H);g.setLineDash([]);g.fillStyle='#ffb547';for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]])g.fillRect(a*W/2-6,b*H/2-6,12,12);g.restore()}}
- 
+/* تحريك وتكبير على المعاينة */
 function local(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]}
 function pick(px,py){const g=cv.getContext('2d');for(const t of S.P.tracks){if(t.type!='video'||t.hide||t.lock)continue;const c=active(t,U.time);if(!c)continue;const[w,hh]=sizeOf(g,c,t,cv.width,cv.height),s=c.tx.s||1,cx=cv.width*(.5+(c.tx.x||0)),cy=cv.height*(.5+(c.tx.y||0)),a=-(c.tx.rot||0)*Math.PI/180,dx=px-cx,dy=py-cy,x=dx*Math.cos(a)-dy*Math.sin(a),y=dx*Math.sin(a)+dy*Math.cos(a);
  if(Math.abs(x)<=w*s/2+8&&Math.abs(y)<=hh*s/2+8)return{c,t,corner:Math.abs(Math.abs(x)-w*s/2)<16&&Math.abs(Math.abs(y)-hh*s/2)<16,dist:Math.hypot(dx,dy),cx,cy}}}
@@ -56,7 +56,7 @@ cv.onpointerover=cv.onpointermove;
 let burst;cv.addEventListener('wheel',e=>{const l=S.selected().filter(x=>x.t.type=='video'&&!x.t.lock);if(!l.length)return;e.preventDefault();if(!burst)S.commit();clearTimeout(burst);burst=setTimeout(()=>{burst=0;S.changed()},300);
  for(const{c}of l)c.tx.s=clamp((c.tx.s||1)*(e.deltaY<0?1.05:1/1.05),.05,10);draw()},{passive:false});
 
- 
+/* ---- النقل ---- */
 const moved=[];const onTime=f=>moved.push(f);const emit=()=>moved.forEach(f=>f());
 function frame(){if(!U.playing)return;
  if(rec){const wait=S.P.tracks.some(t=>t.type=='video'&&!t.hide&&(()=>{const c=active(t,U.time),m=c&&S.media(c.m);if(m?.type!='video')return false;const v=player(t);return v.seeking||v.readyState<3})());
@@ -70,7 +70,7 @@ function pause(){if(!U.playing)return;U.time=Math.min(S.audio.clock(),S.total())
 const toggle=()=>rec?null:U.playing?pause():play();
 function seek(t){if(rec)return;const was=U.playing;if(was){U.playing=false;S.audio.stop()}U.time=clamp(t,0,Math.max(S.total(),t<0?0:t));syncPlayers();draw();emit();if(was)play()}
 
- 
+/* ---- تصدير الفيديو: تسجيل بزمن المشروع ---- */
 const TYPES=[['mp4','video/mp4;codecs=avc1.640028,mp4a.40.2'],['webm','video/webm;codecs=vp9,opus'],['webm','video/webm;codecs=vp8,opus'],['webm','video/webm'],['mp4','video/mp4;codecs=avc1.42E01E,mp4a.40.2'],['webm','video/webm;codecs=av01,opus']];
 const formats=()=>window.MediaRecorder?TYPES.filter(t=>MediaRecorder.isTypeSupported(t[1])):[];
 async function exportVideo({q,done,fmt,height=0,rate=0,hear=false}){if(rec)return;const type=formats().find(t=>t[1]==fmt)||formats()[0];if(!type)return toast(L('المتصفح ده ما بيدعمش تصدير الفيديو.','This browser cannot export video.'));

@@ -1,4 +1,4 @@
- 
+/* SINORA — النواة: اللغة، المشروع، التراجع، الحفظ، الاستيراد، وعمليات المقاطع */
 window.S={};
 (()=>{
 const $=s=>document.querySelector(s);
@@ -7,7 +7,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function h(tag,props,...kids){const x=document.createElement(tag);if(props)for(const[k,v]of Object.entries(props)){if(v==null||v===false)continue;if(k=='class')x.className=v;else if(k=='style')x.style.cssText=v;else if(k in x&&k!='list')x[k]=v;else x.setAttribute(k,v)}
  for(const c of kids.flat(Infinity))if(c!=null&&c!==false)x.append(c);return x}
- 
+/* أيقونات مرسومة */
 const IC={play:'M7 4l13 8-13 8z',pause:'M7 4h4v16H7zM13 4h4v16h-4z',start:'M6 5h2v14H6zM20 5v14L9 12z',end:'M16 5h2v14h-2zM4 5l11 7-11 7z',
  select:'M5 3l14 9-7 1-3 7z',razor:'M9.6 7.6a3 3 0 1 0-1.4 1.4L11 12l-2.800 3a3 3 0 1 0 1.400 1.400L12 14l7 7h2v-1L9.600 7.600zM6 8a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3zm0 11a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3zM19 3l-6 6 2 2 6-6V3z',
  split:'M11 2h2v20h-2zM3 7h6v10H3zM15 7h6v10h-6z',trash:'M9 3h6l1 2h5v2H3V5h5zM5 9h14l-1 12H6z',ripple:'M3 5h2v14H3zM21 12l-7-6v4H7v4h7v4z',
@@ -26,13 +26,13 @@ function blank(mode='video',set={}){const P={app:'sinora',v:2,name:'',mode,set:{
 let P=blank();
 const U={sel:new Set(),tsel:null,time:0,playing:false,px:60,snap:true,ripple:false,tool:'select',in:null,out:null,loop:false,view:'main'};
 
- 
+/* ---- أحداث ---- */
 const subs=[];const on=f=>subs.push(f);
 let due=0;const paintSoon=()=>due||=requestAnimationFrame(()=>{due=0;subs.forEach(f=>f())});
 const render=()=>{if(due){cancelAnimationFrame(due);due=0}subs.forEach(f=>f())};
 function changed(){render();autosave();S.audio?.refresh()}
 
- 
+/* ---- التراجع ---- */
 let undoS=[],redoS=[];
 const snapshot=()=>JSON.stringify({tracks:P.tracks,markers:P.markers,master:P.master,set:P.set});
 function commit(){const s=snapshot();if(undoS[undoS.length-1]!==s){undoS.push(s);if(undoS.length>200)undoS.shift();redoS=[]}}
@@ -40,7 +40,7 @@ function restore(from,to){if(!from.length)return toast(L('مفيش خطوات ت
  for(const id of[...U.sel])if(!find(id))U.sel.delete(id);changed()}
 const undo=()=>restore(undoS,redoS),redo=()=>restore(redoS,undoS);
 
- 
+/* ---- الحفظ التلقائي: المشروع في localStorage والملفات نفسها في IndexedDB ---- */
 let dbp;const db=()=>dbp||=new Promise((res,rej)=>{const r=indexedDB.open('sinora-media',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const idb=async(mode,fn)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('f',mode),r=fn(t.objectStore('f'));t.oncomplete=()=>res(r.result);t.onerror=t.onabort=()=>rej(t.error)})};
 const meta=m=>({id:m.id,name:m.name,size:m.size,type:m.type,dur:m.dur,w:m.w,h:m.h});
@@ -51,7 +51,7 @@ function flush(){clearTimeout(saveT);saveT=0;try{localStorage.sinora2=serialize(
  const n=$('#saved');if(n){n.textContent=saveErr?L('⚠ الحفظ التلقائي وقف (المساحة مليانة)','⚠ Autosave failed (storage full)'):L('اتحفظ تلقائي ','Autosaved ')+savedAt;n.classList.toggle('bad',saveErr)}}
 addEventListener('pagehide',()=>saveT&&flush());
 
- 
+/* مشاريع النسخ القديمة (v1) */
 function migrate(o){if(!o||o.app&&o.app!='sinora')throw 0;if(o.v==2){const d=blank(o.mode);return{...d,...o,set:{...d.set,...o.set},master:{...d.master,...o.master}}}
  if(!o.tr||!o.media)throw 0;const s=o.set||{},[a,b]=(s.ar||'16:9').split(':'),m=+s.res||1080;
  const N=blank('video',{w:Math.round(a/b>=1?m*a/b:m),h:Math.round(a/b>=1?m:m*b/a),fps:+s.fps||30,q:+s.q||12});
@@ -66,7 +66,7 @@ function migrate(o){if(!o||o.app&&o.app!='sinora')throw 0;if(o.v==2){const d=bla
 function load(p){P=p;undoS=[];redoS=[];U.sel.clear();U.time=0;U.in=U.out=null;U.tsel=null;U.view='main';S.audio?.reset();relink()}
 async function relink(){const p=P;for(const m of p.media){if(m.url)continue;try{const f=await idb('readonly',s=>s.get(m.id));if(f){m.file=f;m.url=URL.createObjectURL(f)}}catch{}}if(p==P){paintSoon();S.audio?.refresh()}}
 
- 
+/* ---- الملفات: بيتعرف على النوع لوحده ---- */
 const kindOf=(type,name='')=>/^image\//.test(type)||/\.(png|jpe?g|webp|gif|bmp)$/i.test(name)?'image':/^audio\//.test(type)||/\.(mp3|wav|ogg|m4a|flac|aac|opus)$/i.test(name)?'audio':'video';
 function probe(file){return new Promise(res=>{const url=URL.createObjectURL(file),base={id:uid(),name:file.name,size:file.size,file,url};
  if(kindOf(file.type,file.name)=='image'){const i=new Image();i.onload=()=>res({...base,type:'image',dur:5,w:i.width,h:i.height});i.onerror=()=>res(null);i.src=url;return}
@@ -81,18 +81,18 @@ async function importFiles(files){const list=[...files],out=[],bad=[];if(!list.l
 const typeName=t=>({video:L('فيديو','video'),audio:L('صوت','audio'),image:L('صورة','image')})[t];
 const media=id=>P.media.find(m=>m.id==id);
 
- 
+/* ---- المقاطع والمسارات ---- */
 function clip(p){return{id:uid(),type:'media',at:0,in:0,dur:3,speed:1,gain:1,fi:0,fo:0,muted:false,rev:false,denoise:0,alpha:1,fx:{},look:{},tx:{},anim:{},...p}}
 const find=id=>{for(const t of P.tracks){const c=t.clips.find(c=>c.id==id);if(c)return{t,c}}};
 const selected=()=>[...U.sel].map(find).filter(Boolean);
 const total=()=>P.tracks.reduce((n,t)=>t.clips.reduce((n,c)=>Math.max(n,c.at+c.dur),n),0);
 const hit=(t,at,dur,skip)=>t.clips.find(c=>!skip?.has(c.id)&&at<c.at+c.dur-1e-4&&at+dur>c.at+1e-4);
- 
+/* أقرب مكان فاضي للمقطع، من غير ما نحرك أي مقطع تاني */
 function freeAt(t,at,dur,skip){at=Math.max(0,at);if(!hit(t,at,dur,skip))return at;const cand=[0];for(const c of t.clips)if(!skip?.has(c.id))cand.push(c.at+c.dur,c.at-dur);
  return cand.filter(x=>x>=0&&!hit(t,x,dur,skip)).sort((a,b)=>Math.abs(a-at)-Math.abs(b-at))[0]??total()}
 function place(proj,t,c){if(hit(t,c.at,c.dur)){let n=proj.tracks.find(x=>x.type==t.type&&!hit(x,c.at,c.dur));if(!n){n=track(t.type);t.type=='video'?proj.tracks.unshift(n):proj.tracks.push(n)}t=n}t.clips.push(c);return t}
 function addTrack(type){commit();const t=track(type);if(type=='video')P.tracks.unshift(t);else P.tracks.push(t);U.tsel=t.id;changed();return t}
- 
+/* نوع المسار المناسب للملف */
 const laneFor=m=>P.mode=='audio'||m.type=='audio'?'audio':'video';
 function insert(c,type,at,trackId){let t=P.tracks.find(t=>t.id==trackId&&t.type==type&&!t.lock);
  c.at=Math.max(0,at);
@@ -104,7 +104,7 @@ function addMedia(m,at=U.time,trackId){if(!m.url){$('#files').click();return}
  commit();const t=insert(clip({m:m.id,dur:m.dur}),laneFor(m),at,trackId);changed();return t}
 function addItem(p,at=U.time){commit();const c=clip({color:'#ffffff',size:.1,dur:3,anim:{in:'fade',out:'fade'},...p});const top=P.tracks.find(t=>t.type=='video'&&!t.lock&&!hit(t,at,c.dur));insert(c,'video',at,top?.id);changed();return c}
 const srcSpan=c=>c.dur*c.speed;
- 
+/* قص مقطع عند زمن معين */
 function cut(t,c,at){if(at<=c.at+.02||at>=c.at+c.dur-.02)return;const a=at-c.at,right=structuredClone(c);right.id=uid();right.at=at;right.dur=c.dur-a;right.fi=0;right.anim={...c.anim,in:''};
  if(c.type=='media'){if(c.rev){c.in+=(c.dur-a)*c.speed}else right.in=c.in+a*c.speed}
  c.dur=a;c.fo=0;c.anim={...c.anim,out:''};c.fi=Math.min(c.fi,a);right.fo=Math.min(right.fo,right.dur);t.clips.push(right);return right}
@@ -112,7 +112,7 @@ const editable=()=>selected().filter(x=>!x.t.lock);
 function split(){let list=editable().filter(x=>U.time>x.c.at&&U.time<x.c.at+x.c.dur);
  if(!list.length)list=P.tracks.filter(t=>!t.lock).flatMap(t=>t.clips.filter(c=>U.time>c.at&&U.time<c.at+c.dur).map(c=>({t,c})));
  if(!list.length)return toast(L('حط المؤشر فوق مقطع الأول.','Put the playhead over a clip.'));commit();const made=list.map(x=>cut(x.t,x.c,U.time)).filter(Boolean);U.sel=new Set(made.map(c=>c.id));changed()}
- 
+/* المسح: المكان بيفضل فاضي إلا لو الترحيل شغال */
 function remove(ripple=U.ripple){const list=editable();if(!list.length)return toast(L('اختار مقطع الأول (أو المسار مقفول).','Select a clip first (or the track is locked).'));commit();
  for(const{t,c}of list.sort((a,b)=>b.c.at-a.c.at)){t.clips.splice(t.clips.indexOf(c),1);if(ripple)for(const x of t.clips)if(x.at>=c.at+c.dur-1e-4)x.at-=c.dur}
  U.sel.clear();changed();toast(ripple?L('اتمسح واللي بعده اترحّل.','Deleted and rippled.'):L('اتمسح، ومكانه فاضي.','Deleted; the gap stays.'))}
@@ -133,7 +133,7 @@ function download(blob,name){const a=h('a',{href:URL.createObjectURL(blob),downl
 const fname=()=>(P.name||'sinora').replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'sinora';
 const tc=(t,frames)=>{const m=Math.floor(t/60),s=Math.floor(t%60),f=Math.floor(t%1*(frames?P.set.fps:100));return[m,s,f].map(n=>String(n).padStart(2,'0')).join(':')};
 
- 
+/* ترجمات SRT */
 async function importSRT(file){const txt=(await file.text()).replace(/\r/g,''),sec=s=>s.trim().split(/[:,.]/).reduce((n,x,i)=>n+ +x*[3600,60,1,.001][i],0),cues=[];
  for(const b of txt.split(/\n\n+/)){const l=b.split('\n'),i=l.findIndex(x=>x.includes('-->'));if(i<0)continue;const[a,z]=l[i].split('-->').map(sec);if(z>a)cues.push({a,z,text:l.slice(i+1).join(' ').replace(/<[^>]+>/g,'')})}
  if(!cues.length)return toast(L('ملف الترجمة فاضي أو مش SRT.','No subtitles found.'));commit();const t=track('video',L('ترجمة','Subtitles'));P.tracks.unshift(t);

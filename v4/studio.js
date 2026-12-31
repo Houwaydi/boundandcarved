@@ -1,4 +1,4 @@
- 
+/* ورّاق: متن (مستندات) ومشهد (عروض) وميزان (جداول). مستقل عن باقي القوايم */
 (function run(n){const home=[...document.querySelectorAll('button')].find(b=>['مساعدة','Help'].includes(b.textContent.trim()));
 if(!home){if(n<400)setTimeout(run,25,n+1);return}
 const $=s=>box.querySelector(s),mk=(t,p={},to)=>{const e=Object.assign(document.createElement(t),p);to&&to.append(e);return e};
@@ -63,7 +63,7 @@ sl(w){format();flip();const [SW,SH]=D.ss.split(',').map(Number);let sel;
  D.slides.forEach((_,i)=>{const b=btn(i+1,()=>{cur=i;draw()});if(i==cur)b.style.background='#e8a33d'});
  const stage=i=>{const s=mk('div',{className:'mq-sl'},w),[bg,fg]=D.th.split(',');s.style.cssText=`width:${SW}px;height:${SH}px;background:${bg};color:${fg};print-color-adjust:exact;margin-bottom:12px`;D.slides[i].forEach(o=>{const t=mk('div',{className:'mq-t',contentEditable:true,innerHTML:o.h,onpaste:plain},s);t.style.cssText=`left:${o.x}px;top:${o.y}px;font-size:${o.s||28}px`;t.dir=D.dirs.sl;t.onfocus=()=>sel=o;
   t.oninput=()=>{o.h=t.innerHTML;save()};
-   
+  /* السحب من الإطار، والكتابة من جوه */
   t.onpointerdown=e=>{const r=t.getBoundingClientRect();if(e.clientX-r.left>10&&r.right-e.clientX>10&&e.clientY-r.top>10&&r.bottom-e.clientY>10)return;e.preventDefault();const k=window.mqZoom||1,sx=e.clientX/k-o.x,sy=e.clientY/k-o.y;t.setPointerCapture(e.pointerId);
    t.onpointermove=m=>{o.x=m.clientX/k-sx;o.y=m.clientY/k-sy;t.style.left=o.x+'px';t.style.top=o.y+'px'};t.onpointerup=()=>{t.onpointermove=null;save()}};
   t.onkeydown=e=>{if(e.ctrlKey&&e.key=='Delete'){D.slides[cur].splice(D.slides[cur].indexOf(o),1);save();draw()}}});return s};
@@ -72,7 +72,7 @@ sl(w){format();flip();const [SW,SH]=D.ss.split(',').map(Number);let sel;
  btn('PDF / طباعة',()=>{w.textContent='';D.slides.forEach((_,i)=>stage(i));onafterprint=()=>{onafterprint=null;draw()};setTimeout(print,100)});
  mk('small',{textContent:'اسحب من الإطار. Ctrl+Delete يمسح العنصر.'},$('#mq-bar'))},
 sh(w){page.textContent='@page{size:A4 landscape;margin:10mm}';const C='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.slice(0,D.nc),R=D.nr,els={};flip();let at='A1';
-  
+ /* المعادلات: أرقام وعمليات وخلايا و SUM AVERAGE MIN MAX COUNT */
  const val=(k,seen=new Set)=>{const s=String(D.cells[k]??'');if(s[0]!='=')return s;if(seen.has(k))return'#دائري';seen=new Set(seen).add(k);
   const num=c=>Number(val(c,seen))||0;
   let x=s.slice(1).toUpperCase().replace(/(SUM|AVERAGE|MIN|MAX|COUNT)\(([A-Z])(\d+):([A-Z])(\d+)\)/g,(_,f,a,b,c,d)=>{const L=[];for(let i=C.indexOf(a);i<=Math.min(C.indexOf(c)<0?C.length-1:C.indexOf(c),C.length-1);i++)for(let j=+b;j<=Math.min(+d,R);j++){const v=val(C[i]+j,seen);if(v!==''&&!isNaN(v))L.push(+v)}

@@ -1,4 +1,4 @@
- 
+/* ورّاق: ميزان (تحديد، مقاسات أعمدة وصفوف، اتجاه، طباعة منطقة، xlsx وcsv) وملفات docx */
 (()=>{const enc=new TextEncoder,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'');
 const crc=b=>{let c=-1;for(const x of b){c^=x;for(let i=0;i<8;i++)c=c>>>1^(0xEDB88320&-(c&1))}return~c>>>0};
 function zip(files){const parts=[],dir=[];let at=0;const head=(n,l)=>{const b=new Uint8Array(n),v=new DataView(b.buffer);l.forEach(([o,x,s])=>s==2?v.setUint16(o,x,true):v.setUint32(o,x,true));return b};
@@ -12,7 +12,7 @@ const download=(name,blob)=>{const a=document.createElement('a');a.href=URL.crea
 const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='http://schemas.openxmlformats.org/',REL=NS+'officeDocument/2006/relationships';
 const rels=l=>X+`<Relationships xmlns="${NS}package/2006/relationships">${l.map(([id,type,t])=>`<Relationship Id="${id}" Type="${REL}/${type}" Target="${t}"/>`).join('')}</Relationships>`;
 const types=o=>X+`<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>${o.map(([p,t])=>`<Override PartName="/${p}" ContentType="application/vnd.openxmlformats-officedocument.${t}+xml"/>`).join('')}</Types>`;
- 
+/* Word: نفس مقاس الورقة والهوامش */
 async function docx(page,W,H,mar,o={}){const tw=mm=>Math.round(mm*56.693),media=[],[mt,mr,mb,ml]=Array.isArray(mar)?mar:[mar,mar,mar,mar];
  const pics=new Map;for(const im of page.querySelectorAll('img')){await im.decode().catch(()=>{});const c=document.createElement('canvas');c.width=im.naturalWidth||1;c.height=im.naturalHeight||1;c.getContext('2d').drawImage(im,0,0);
   const bin=atob(c.toDataURL('image/png').split(',')[1]),n=media.push(Uint8Array.from(bin,x=>x.charCodeAt(0))),cx=Math.round(Math.min(W-ml-mr,(im.offsetWidth||300)*.2646)*36000),cy=Math.round(cx*c.height/c.width);
@@ -35,7 +35,7 @@ async function docx(page,W,H,mar,o={}){const tw=mm=>Math.round(mm*56.693),media=
  download('warraq.docx',zip([['[Content_Types].xml',types([['word/document.xml','wordprocessingml.document.main'],...parts.map(([n,t])=>[`word/${n}.xml`,'wordprocessingml.'+t])])],['_rels/.rels',rels([['r1','officeDocument','word/document.xml']])],
   ['word/_rels/document.xml.rels',rels([...media.map((_,i)=>['i'+(i+1),'image',`media/${i+1}.png`]),...parts.map(([n,t])=>[n,t,n+'.xml'])])],...parts.map(([n,,x])=>[`word/${n}.xml`,x]),...media.map((d,i)=>[`word/media/${i+1}.png`,d]),
   ['word/document.xml',X+`<w:document xmlns:w="${NS}wordprocessingml/2006/main" xmlns:r="${REL}" xmlns:wp="${NS}drawingml/2006/wordprocessingDrawing" xmlns:a="${NS}drawingml/2006/main" xmlns:pic="${NS}drawingml/2006/picture"><w:body>${body}<w:sectPr>${parts.map(([n,t,,k])=>`<w:${t}Reference w:type="${k}" r:id="${n}"/>`).join('')}<w:pgSz w:w="${tw(W)}" w:h="${tw(H)}"${W>H?' w:orient="landscape"':''}/><w:pgMar w:top="${tw(mt)}" w:right="${tw(mr)}" w:bottom="${tw(mb)}" w:left="${tw(ml)}" w:header="${tw(mt/2)}" w:footer="${tw(mb/2)}"/>${o.start>1?`<w:pgNumType w:start="${o.start}"/>`:''}${o.skip?'<w:titlePg/>':''}</w:sectPr></w:body></w:document>`]]))}
- 
+/* ميزان */
 const col=i=>(i>25?col((i/26|0)-1):'')+String.fromCharCode(65+i%26),num=s=>[...s].reduce((a,c)=>a*26+c.charCodeAt(0)-64,0)-1,split=k=>{const m=k.match(/([A-Z]+)(\d+)/);return[num(m[1]),m[2]-1]};
 let D,sel=[0,0,0,0];const P={paper:'210,297',land:'',fit:'1'};
 const fresh=()=>({cells:{},cache:{},fmt:{},w:{},h:{},nc:12,nr:40,rtl:document.documentElement.lang!='en'});

@@ -1,4 +1,4 @@
- 
+/* أداة الخط الهندسي (الخطوة 14): قوالب ومقاسات مم وإطارات وزخارف، وتصدير SVG/PDF/PNG. كله محلي. */
 window.BACGeoTool=(root,hooks)=>{
 const Z=window.BACGeo,SIZES={'A4':[210,297],'A5':[148,210],'A6':[105,148],'فاصل كتاب':[50,180],'ملصق':[90,50],'مربع':[100,100],'لافتة':[300,100],'مخصص':null};
 const D={text:'مكتبة\nBOUND AND CARVED',size:'A6',w:105,h:148,land:false,lh:12,bold:1,track:0,gap:35,frame:'logo',orn:'none',mode:'fill',color:'#000000'};
@@ -25,9 +25,9 @@ const fill=()=>{for(const k of KEYS)k=='land'?$(k).checked=S[k]:$(k).value=S[k];
 const clamp=(v,a,b,d)=>isFinite(v=parseFloat(v))?Math.min(b,Math.max(a,v)):d;
 const dims=()=>{let[w,h]=SIZES[S.size]||[clamp(S.w,20,1200,105),clamp(S.h,20,1200,148)];return S.land?[h,w]:[w,h]};
 const pl=s=>s.split(';').map(a=>a.split(' ').map(q=>q.split(',').map(Number)));
- 
+/* الإطارات بوحدات صورة العينة pt29-logo-sample (عرضها 924) */
 function frame(mw,mh){const out=[];if(S.frame=='none')return{loops:[],pad:Math.min(mw,mh)*.07,t:0};
-  
+ /* بنرسم بوحدات العينة وبعدين نحوّل لمم، علشان دقة الاتحاد ما تتأثرش بالمقاس */
  const u=Math.min(mw,mh)/924,W=mw/u,H=mh/u,w=13*clamp(S.bold,.6,2,1),add=l=>Z.stroke(l,w,out);
  const mirror=l=>{for(const[fx,fy]of[[0,0],[1,0],[0,1],[1,1]])add(l.map(([x,y])=>[fx?W-x:x,fy?H-y:y]))};
  const dia=(x,y,r)=>add([[x,y-r],[x+r,y],[x,y+r],[x-r,y],[x,y-r]]);
@@ -35,7 +35,7 @@ function frame(mw,mh){const out=[];if(S.frame=='none')return{loops:[],pad:Math.m
  else if(S.frame=='chamfer')mirror([[W/2,30],[90,30],[30,90],[30,H/2]]);
  else{mirror([[W/2,30],[30,30],[30,H/2]]);mirror([[W/2,62],[62,62],[62,H/2]])}
  return{loops:Z.union(out).map(p=>p.map(([x,y])=>[x*u,y*u])),pad:(S.frame=='chamfer'?90:100)*u,t:w*u}}
- 
+/* الزخارف: بترجّع مضلعاتها بوحدات الخط، متمركزة حوالين x=0 */
 function ornament(width,b){const out=[],w=14*b,add=l=>Z.stroke(l,w,out);
  if(S.orn=='divider'){const a=Math.max(150,width*.4);add([[-a,0],[-45,0]]);add([[45,0],[a,0]]);add([[0,-24],[24,0],[0,24],[-24,0],[0,-24]])}
  if(S.orn=='book'){const half=pl('232,710 232,893 390,962 447,1024;232,710 392,775 447,828 447,1048;232,740 192,740 192,946 390,990 443,1044;192,768 158,768 158,978 385,1013 440,1047;158,800 123,800 123,1025 390,1045 425,1078 461,1078;425,1050 461,1050');
@@ -43,7 +43,7 @@ function ornament(width,b){const out=[],w=14*b,add=l=>Z.stroke(l,w,out);
  return out}
 function compose(){const[W,H]=dims(),missing=new Set,b=clamp(S.bold,.6,2,1),fr=frame(W,H);
  const rows=String(S.text).split('\n').slice(0,20).map(t=>t.trim()?Z.line(t,b,clamp(S.track,-10,80,0),missing):null);
-  
+ /* كل سطر ياخد ارتفاعه الحقيقي علشان النقط والذيول ما تتخبطش */
  let y=0,items=[];const gap=clamp(S.gap,0,200,35);
  const push=(loops)=>{if(!loops.length)return;const bb=Z.bbox(loops),dx=-(bb[0]+bb[2])/2,dy=y-bb[1];items.push(...loops.map(p=>p.map(([x,yy])=>[x+dx,yy+dy])));y+=bb[3]-bb[1]+gap};
  for(const r of rows)r?push(r.loops):y+=100;
@@ -69,7 +69,7 @@ $('svg').onclick=()=>{const c=now();if(c)hooks.save(new TextEncoder().encode(svg
 $('pdf').onclick=async()=>{const c=now();if(!c)return;const M=72/25.4,doc=await PDFLib.PDFDocument.create(),pg=doc.addPage([c.W*M,c.H*M]),h=S.color,rgb=PDFLib.rgb(...[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255));
  if(c.loops.length)pg.drawSvgPath(path(c.loops,M),{x:0,y:c.H*M,...(S.mode=='cut'?{borderColor:PDFLib.rgb(1,0,0),borderWidth:.1*M}:{color:rgb,borderWidth:0})});
  hooks.save(await doc.save(),'geo.pdf','application/pdf')};
-$('png').onclick=()=>{const c=now();if(!c)return; 
+$('png').onclick=()=>{const c=now();if(!c)return;/* 600 نقطة، وبتقل لو المقاس كبير */
  const dpi=Math.min(600,Math.sqrt(16e6/(c.W*c.H))*25.4),k=dpi/25.4,cv=document.createElement('canvas'),g=cv.getContext('2d');cv.width=Math.round(c.W*k);cv.height=Math.round(c.H*k);g.scale(k,k);
  const p=new Path2D(path(c.loops));if(S.mode=='cut'){g.strokeStyle='#f00';g.lineWidth=.1;g.stroke(p)}else{g.fillStyle=S.color;g.fill(p)}
  if(dpi<599)$('msg').textContent+=` PNG اتعمل بدقة ${Math.round(dpi)} نقطة علشان المقاس كبير.`;

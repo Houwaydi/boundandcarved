@@ -1,5 +1,5 @@
- 
- 
+/* المحررات (الخطوة 13): محرر نصوص، عكس الكتابة، محرر صور بطبقات، مفكرة. كله محلي. */
+/* زوم للورقة نفسها، وخطوط المستخدم (محفوظة على الجهاز في IndexedDB) */
 window.BACZoom=(cv,holder,before)=>{let z=1,base=0;const label=document.createElement('button'),bar=document.createElement('span');
  const set=v=>{v=Math.min(6,Math.max(.25,v));if(z==1)base=cv.getBoundingClientRect().width;z=v;const on=Math.abs(z-1)>.01;if(!on)z=1;
   cv.style.width=on?base*z+'px':'';cv.style.maxWidth=cv.style.maxHeight=on?'none':'';cv.style.flexShrink=on?'0':'';holder.style.overflow=on?'auto':'';if(on&&!holder.closest('.stfull,.bacfull'))holder.style.maxHeight='75vh';label.textContent=Math.round(z*100)+'%';before?.(z)};
@@ -34,7 +34,7 @@ const save=flush(()=>put('bac-text',JSON.stringify({h:pg.innerHTML,f:$('font').v
 const changed=()=>{count();save()};
 try{const o=JSON.parse(get('bac-text'));if(o){pg.innerHTML=o.h;$('font').value=o.f;$('size').value=o.s;$('dir').value=o.d}}catch{}
 look();count();pg.oninput=changed;
- 
+/* اللصق والسحب كلام بس، علشان ما يدخلش كود من صفحة تانية */
 pg.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))};pg.ondrop=e=>e.preventDefault();
 for(const b of root.querySelectorAll('[data-c]')){b.onmousedown=e=>e.preventDefault();b.onclick=()=>{pg.focus();document.execCommand(b.dataset.c);changed()}}
 for(const i of['font','size','dir'])$(i).onchange=()=>{look();save()};
@@ -52,7 +52,7 @@ html(`<textarea id="e_in" rows="5" dir="auto" placeholder="اكتب هنا"></te
 <canvas id="e_cv"></canvas><p><button id="e_pdf">PDF بالمقاس الحقيقي</button><button id="e_png">PNG</button><small id="e_msg"></small></p>`);
 const seg=new Intl.Segmenter('ar',{granularity:'grapheme'}),rev=s=>[...seg.segment(s)].map(x=>x.segment).reverse().join('');
 const run=()=>{const t=$('in').value,L=t.split('\n'),m=$('mode').value;$('out').value=m=='all'?rev(t.replace(/\r/g,'')):m=='letters'?t.replace(/\S+/g,rev):m=='words'?L.map(l=>l.split(/\s+/).filter(Boolean).reverse().join(' ')).join('\n'):L.reverse().join('\n');draw()};
- 
+/* المراية للكلام الأصلي (مش للناتج) */
 function draw(){const c=$('cv'),x=c.getContext('2d'),L=($('in').value||'اكتب هنا').split('\n').slice(0,40),font=`100px "${$('font').value}",Tahoma`;x.font=font;
  const w=Math.ceil(Math.max(100,...L.map(l=>x.measureText(l).width)))+60,h=L.length*160+40,mm=Math.min(400,Math.max(10,+$('mm').value||100)),k=Math.min(mm/25.4*600/w,8000/w,8000/h);
  c.width=Math.round(w*k);c.height=Math.round(h*k);x.scale(k,k);x.translate($('h').checked?w:0,$('v').checked?h:0);x.scale($('h').checked?-1:1,$('v').checked?-1:1);
@@ -107,11 +107,11 @@ cv.onpointerdown=e=>{const l=cur(),p=pt(e),t=$('tool').value;if(!l||!l.vis)retur
  keep();cv.setPointerCapture(e.pointerId);$('msg').textContent='';if(t=='move')drag={dx:l.x-p[0],dy:l.y-p[1]};else{const c=mk(l.c.width,l.c.height);c.getContext('2d').drawImage(l.c,0,0);l.c=c;drag={p};stroke(p,p)}};
 cv.onpointermove=e=>{if(!drag)return;const p=pt(e);if(drag.p){stroke(drag.p,p);drag.p=p}else{cur().x=p[0]+drag.dx;cur().y=p[1]+drag.dy;draw()}};
 cv.onpointerup=cv.onpointercancel=()=>drag=null;
- 
+/* تعديلات الصورة على الطبقة المختارة */
 const edit=o=>{if(!cur())return;keep();Object.assign(cur(),o);ui()};
 for(const i of['br','ct','sa','bl'])$(i).onchange=()=>edit({[i]:+$(i).value});
 $('fh').onclick=()=>cur()&&edit({fx:-(cur().fx||1)});$('fv').onclick=()=>cur()&&edit({fy:-(cur().fy||1)});$('gray').onclick=()=>edit({sa:0});$('rst').onclick=()=>edit({br:100,ct:100,sa:100,bl:0,fx:1,fy:1,r:0,op:1});
- 
+/* قص اللوحة بالسحب */
 const down=cv.onpointerdown,mv=cv.onpointermove,up=cv.onpointerup;let cr=null;
 cv.tabIndex=0;
 cv.onpointerdown=e=>{cv.focus({preventScroll:true});if($('tool').value!='crop')return down(e);const p=pt(e);cr=[...p,...p];cv.setPointerCapture(e.pointerId)};
@@ -119,7 +119,7 @@ cv.onpointermove=e=>{if(!cr)return mv(e);[cr[2],cr[3]]=pt(e);draw();const g=cv.g
 cv.onpointerup=cv.onpointercancel=e=>{if(!cr)return up(e);const cl=(v,m)=>Math.round(Math.min(m,Math.max(0,v))),x=cl(Math.min(cr[0],cr[2]),cv.width),y=cl(Math.min(cr[1],cr[3]),cv.height),w=cl(Math.max(cr[0],cr[2]),cv.width)-x,h=cl(Math.max(cr[1],cr[3]),cv.height)-y;cr=null;
  if(w<16||h<16||e.type=='pointercancel')return draw();keep();L=L.map(l=>({...l,x:l.x-x,y:l.y-y}));cv.width=$('w').value=w;cv.height=$('h').value=h;$('tool').value='move';ui()};
 cv.addEventListener('wheel',e=>{const l=cur();if(!l||!e.altKey)return;e.preventDefault();keep();l.s=Math.min(10,Math.max(.01,l.s*(e.deltaY<0?1.08:1/1.08)));ui()},{passive:false});
- 
+/* التصميم الجديد: شريط فوق، أدوات على جنب، الورقة في النص، خصائص وطبقات، وسطر اختصارات */
 const ed=root.querySelector('.ed'),el=(c,...kids)=>{const d=mk4e(c);d.append(...kids);return d};
 const main=el('psmain',cv),zoom=BACZoom(cv,main),gap=el('psgap'),P=id=>$(id).closest('p'),lbl=id=>$(id).closest('label');
 const sec=(title,...kids)=>{const d=document.createElement('details'),h=document.createElement('summary');h.textContent=title;d.open=true;d.append(h,...kids);return d};
@@ -134,7 +134,7 @@ const panel=el('pspanel',brush,sec('خصائص الطبقة',$('tp'),$('props'),
 const keys=el('psfoot');keys.textContent='V تحديد · C قص · T كلام · B فرشة · E ممحاة · Ctrl+Z تراجع · Ctrl+S حفظ · Delete مسح · الأسهم تحريك · Ctrl+العجلة زوم';
 const hid=[$('tool'),$('tx'),$('dr')];hid.forEach(x=>x.hidden=true);P('tool').remove();addP.remove();
 ed.append(el('ps',bar,el('psbody',rail,main,panel),keys,...hid,$('msg')));
- 
+/* التعامل المباشر على الورقة: تحديد، سحب، مقاس، لف، وكتابة بدبل كليك */
 let act=null,guide={},typing=null,clipL=null;
 const dupL=l=>{if(!l)return;keep();L.push({...l,x:l.x+24,y:l.y+24});sel=L.length-1;ui()};
 const unit=()=>cv.width/cv.getBoundingClientRect().width;
@@ -164,11 +164,11 @@ const type=()=>{const l=cur();if(!l||l.text==null)return;typing?.blur();keep();c
  t.oninput=()=>{l.text=t.value;l.c=textC(l);draw()};t.onblur=()=>{typing=null;t.remove();ui()};t.onkeydown=ev=>{ev.stopPropagation();if(ev.key=='Enter'||ev.key=='Escape')t.blur()};
  (root.closest('dialog')||document.body).append(t);t.focus();t.select()};
 cv.ondblclick=e=>{if($('tool').value!='move')return;const p=pt(e),i=hit(p);if(i>=0){sel=i;ui()}else{$('tx').click();Object.assign(cur(),{x:p[0],y:p[1]});draw()}type()};
- 
+/* المنزلقات واللون يبانوا وإنت بتحرّك */
 let live=false;const set={br:v=>({br:+v}),ct:v=>({ct:+v}),sa:v=>({sa:+v}),bl:v=>({bl:+v}),op:v=>({op:v/100})};
 for(const i in set){$(i).oninput=()=>{if(!cur())return;if(!live){keep();live=true}Object.assign(cur(),set[i]($(i).value));draw()};$(i).onchange=()=>live=false}
 $('col').oninput=()=>{const l=cur();if($('tool').value!='move'||!l||l.text==null)return;if(!live){keep();live=true}l.color=$('col').value;l.c=textC(l);draw()};$('col').onchange=()=>live=false;
- 
+/* الاختصارات في مكان لوحدها */
 const help=el('pshelp');help.hidden=true;help.innerHTML='<b>الاختصارات</b>'+['دبل كليك: تكتب','V تحديد','C قص','T كلام','B فرشة','E ممحاة','Ctrl+D تكرار','Ctrl+C / Ctrl+V نسخ ولصق','Ctrl+Z / Ctrl+Y تراجع وإعادة','Delete مسح','الأسهم تحريك (Shift أسرع)','Ctrl+العجلة زوم','Alt+العجلة تكبير العنصر','Shift مع اللف: كل 15°','Ctrl+S حفظ PNG'].map(t=>`<span>${t}</span>`).join('');
 keys.remove();ed.querySelector('.ps').append(help);bar.insertBefore(btn('؟ اختصارات',()=>help.hidden=!help.hidden),gap);
 ed.insertAdjacentHTML('afterbegin','<style>.ps{position:relative}.pshelp{position:absolute;top:56px;inset-inline-start:100px;z-index:5;display:flex;flex-direction:column;gap:6px;padding:14px 18px;background:#172124;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 30px #0008;font-size:13px}</style>');
@@ -201,7 +201,7 @@ $('png').onclick=()=>out('image/png');$('jpg').onclick=()=>out('image/jpeg');
   L=next;sel=d.sel;hist=[];cv.width=$('w').value=d.w;cv.height=$('h').value=d.h;$('white').checked=d.white;ui()}};
 return{show(){root.closest('dialog')?.classList.add('bacfull');ui()}}}
 
- 
+/* المفكرة */
 html(`<p><button id="e_new">+ ملاحظة</button><input id="e_q" placeholder="دوّر في الملاحظات"><select id="e_list"></select></p>
 <p><input id="e_title" placeholder="العنوان" dir="auto"></p><textarea id="e_body" rows="14" dir="auto"></textarea>
 <p><button id="e_del">امسح الملاحظة</button><button id="e_txt">نزّل TXT</button><button id="e_bk">نسخة احتياطية</button><label>استرجاع <input type="file" id="e_in" accept=".json"></label><small id="e_msg"></small></p>`);
@@ -218,11 +218,11 @@ $('new').onclick=()=>{const n=fresh();N.unshift(n);id=n.id;$('q').value='';open(
 $('del').onclick=()=>{if(!confirm('تمسح الملاحظة دي؟'))return;N=N.filter(n=>n.id!=id);if(!N.length)N=[fresh()];id=N[0].id;open();store()};
 $('txt').onclick=()=>file('\ufeff'+note().t+'\n\n'+note().b,'note.txt','text/plain');
 $('bk').onclick=()=>file(JSON.stringify(N),'BoundAndCarved-notes.json','application/json');
- 
+/* الاسترجاع بيضيف ومش بيمسح الموجود */
 $('in').onchange=async e=>{try{const a=JSON.parse(await e.target.files[0].text());let k=0;for(const n of a){if(typeof n.t!='string'||typeof n.b!='string')continue;if(N.some(m=>m.t==n.t&&m.b==n.b))continue;N.push({...fresh(),t:n.t,b:n.b});k++}list();store();$('msg').textContent=`اترجعت ${k} ملاحظة`}catch{$('msg').textContent='الملف ده مش نسخة مفكرة'}e.target.value=''};
 return{show:open}};
 
- 
+/* ملء الشاشة للموقع كله، وتكبير أي أداة مفتوحة */
 (()=>{document.head.insertAdjacentHTML('beforeend',`<style>#bacfs{position:fixed;left:8px;bottom:34px;z-index:100000;display:flex;gap:6px}#bacfs button{font-size:13px;padding:6px 10px}
 .bacfull{position:fixed!important;inset:0!important;z-index:99999;width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;box-sizing:border-box;overflow:auto!important;padding-bottom:70px!important}
 .bacfull textarea{min-height:55dvh}.bacfull .imw{display:grid;grid-template-columns:360px minmax(0,1fr);gap:12px;height:calc(100dvh - 140px)}.bacfull .imside{overflow:auto;min-height:0}.bacfull .immain{display:flex;justify-content:safe center;align-items:flex-start;min-height:0}.bacfull .immain canvas{max-width:100%;max-height:100%}

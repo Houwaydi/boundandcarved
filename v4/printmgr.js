@@ -1,4 +1,4 @@
- 
+/* مدير الطباعة (الخطوة 12): بيجهّز ملف لكل طابعة وتقرير. الصفحات بتتنسخ من غير إعادة ضغط. */
 window.BACPrintMgr=(root,hooks)=>{
 root.innerHTML=`<style>.pm p{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pm input[type=number]{width:74px}.pm pre{white-space:pre-wrap;direction:rtl}</style><div class="pm">
 <p><label>ملفات PDF <input type="file" id="pmf" accept="application/pdf" multiple></label></p>
@@ -29,7 +29,7 @@ $('pmgo').onclick=async()=>{const rep=$('pmrep'),btn=$('pmgo');btn.disabled=true
   lines.push(`${names[p]}: ${g>1?`كراسات ${from}–${done}، `:''}صفحات ${pages[0]+1}…${pages.at(-1)+1}`);
   for(const part of mode=='split'?['odd','even']:[mode]){
    let list=seq.filter(i=>part=='all'||(i%2==0)==(part=='odd'));
-    
+   /* صفحة فردية في الآخر: ضهر فاضي علشان العدد يفضل متساوي */
    if(mode=='split'&&part=='even'){const full=[];seq.forEach(i=>{if(i%2)full.push(i);else if(!seq.includes(i+1))full.push(-1)});list=full}
    if($('pmv').checked)list.reverse();
    if(!list.length)continue;

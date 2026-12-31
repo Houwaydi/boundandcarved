@@ -1,4 +1,4 @@
- 
+/* ورّاق: لغة واحدة (تتبدّل في الاتجاهين) وصفحات حقيقية بمقاسها */
 (()=>{const lang=()=>document.documentElement.lang=='en';
 const MORE={'ورّاق':'Warraq','دفتر':'Daftar','كراسات':'Notebooks','لوحة':'Lawha','أفكار ومهام':'Ideas and tasks','⌨ الاختصارات':'⌨ Shortcuts','رسميات':'Official forms','طلب إجازة':'Leave request','إقرار':'Declaration','تفويض':'Authorization','شكوى':'Complaint','نزّل ملف ‏(.docx)':'Download file (.docx)','فاصل صفحة':'Page break','A4 عرضي':'A4 landscape','أرقام ١٢٣':'Digits ١٢٣','أرقام 123':'Digits 123','كتاب 17×24':'Book 17×24','كتاب 14×20':'Book 14×20','تكبير (Ctrl + عجلة الماوس)':'Zoom (Ctrl + mouse wheel)','لون الخط':'Text color','اطلب أداة…  Ctrl+/':'Find a tool…  Ctrl+/','اكتب عناوين تظهر هنا.':'Headings you write appear here.','العربية / English':'العربية / English'};
 const DOC={ar:'<h1>عنوان المستند</h1><p>ابدأ الكتابة هنا</p>',en:'<h1>Document title</h1><p>Start writing here</p>'};
@@ -16,7 +16,7 @@ function apply(){const en=lang();box.dir=en?'ltr':'rtl';
 const mo=new MutationObserver(()=>{mo.disconnect();apply();watch()}),watch=()=>mo.observe(box,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','placeholder']});
 let was=lang();new MutationObserver(()=>{if(lang()==was)return;was=lang();nav.querySelector('button.on')?.click();apply()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 apply();watch()})(0);
- 
+/* صفحات: كل فقرة تعدّي حد الصفحة تنزل للي بعدها، على الشاشة بس */
 const sheets=(n,W,H,G,pt,pb)=>{let s='';for(let i=0;i<n;i++)s+=`<g transform="translate(0 ${i*(H+G)})"><rect width="${W}" height="${H}" fill="#fff"/>${window.mqDeco?.(i,n,W,H,pt,pb)||''}</g>`;return'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${n*(H+G)-G}" preserveAspectRatio="none">${s}</svg>`)};
 let css;window.mqPages=(p,info)=>{if(!p){info.textContent='';return}css||=document.head.appendChild(document.createElement('style'));css.textContent='';
  const mm=96/25.4,H=parseFloat(p.style.minHeight)*mm,W=parseFloat(p.style.width),PT=parseFloat(p.style.paddingTop),PB=parseFloat(p.style.paddingBottom),M=(PT>=0?PT:20)*mm,B=(PB>=0?PB:20)*mm,G=28,rules=[];

@@ -1,4 +1,4 @@
- 
+/* معاينة جانبية ثابتة: بتتحرك مع السكرول في كل أداة ليها معاينة */
 (function run(n){if(!window.pc){if(n<400)setTimeout(run,25,n+1);return}
 document.head.insertAdjacentHTML('beforeend',`<style>
 body{overflow:visible!important}html{scroll-behavior:smooth}

@@ -1,4 +1,4 @@
- 
+/* ورّاق: أكتر من مستند، ودرج «لوحة» (Alt+B) */
 (function run(n){const box=document.getElementById('mq'),w=box?.querySelector('#mq-w');if(!w){if(n<600)setTimeout(run,50,n+1);return}
 const T=(a,e)=>document.documentElement.lang=='en'?e:a,el=(t,p={},to)=>{const e=Object.assign(document.createElement(t),p);to&&to.append(e);return e};
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{alert(T('مساحة الحفظ خلصت. نزّل شغلك الأول.','Storage is full. Export your work first.'));return false}};
@@ -8,7 +8,7 @@ el('style',{textContent:`#mqd-t{position:sticky;top:0;z-index:5;display:flex;gap
 #mqd-d{position:fixed;left:0;top:0;bottom:0;width:min(300px,88vw);z-index:100003;background:#f4f5f2;color:#17211f;overflow:auto;padding:12px;box-shadow:4px 0 24px #0004;transform:translateX(-105%);transition:transform .18s;visibility:hidden}#mqd-d.on{transform:none;visibility:visible}
 .mqd-n{border-radius:5px;padding:8px;margin:6px 0}.mqd-n>div{outline:0;min-height:36px;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){#mqd-d{transition:none}}@media print{#mqd-t,#mqd-b,#mqd-d{display:none!important}}`},document.head);
- 
+/* المستندات */
 const KEY='bac-warraq-docs',uid=()=>Date.now().toString(36),page=()=>w.querySelector('.mq-pg');
 let S=read(KEY,null)||{cur:'1',list:[{id:'1',name:T('مستند ١','Document 1'),html:''}]};
 const go=(next,id)=>{const p=page(),old=next.list.find(d=>d.id==S.cur);if(old){old.html=p.innerHTML;old.cfg={page:window.mqPageCfg?.get(),frame:window.mqFrame?.get()}}const to=next.list.find(d=>d.id==id),html=to.html;next.cur=id;if(!write(KEY,next))return;S=next;window.mqClearUndo?.();p.innerHTML=html;p.dispatchEvent(new Event('input',{bubbles:true}));if(to.cfg?.page)window.mqPageCfg?.set(to.cfg.page);if(to.cfg?.frame)window.mqFrame?.set(to.cfg.frame);w.scrollTop=0;tabs(true)};
@@ -19,7 +19,7 @@ const tabs=force=>{const p=page();let t=w.querySelector('#mqd-t');if(!p||box.que
  el('button',{textContent:T('نسخة منه','Duplicate'),onclick:()=>create(S.list.find(d=>d.id==S.cur).name+T(' (نسخة)',' (copy)'),p.innerHTML)},t);
  if(S.list.length>1)el('button',{textContent:'×',title:T('امسح المستند ده','Delete this document'),onclick:()=>{const d=S.list.find(d=>d.id==S.cur);if(!confirm(T('تمسح «'+d.name+'» نهائي؟','Delete "'+d.name+'" for good?')))return;const x=structuredClone(S);x.list=x.list.filter(k=>k.id!=d.id);go(x,x.list[0].id)}},t)};
 setInterval(tabs,400);window.mqDocs={list:()=>S.list,cur:()=>S.cur,open:id=>{if(id!=S.cur&&page())go(structuredClone(S),id)},add:(name,html)=>{if(!page())return;const x=structuredClone(S),id=uid();x.list.push({id,name,html});go(x,id)}};tabs();
- 
+/* درج لوحة */
 const d=el('div',{id:'mqd-d'},box),B='bac-warraq-board',colors=['#fff3a6','#cdeccf','#cfe3ff','#ffd6cc'];
 const draw=()=>{const b=read(B,[[],[],[],[]]),names=[T('أفكار','Ideas'),T('هيتعمل','To do'),T('شغال عليه','Doing'),T('خلص','Done')];d.textContent='';d.dir=T('rtl','ltr');
  el('button',{textContent:T('اقفل (Esc)','Close (Esc)'),onclick:toggle},d);
@@ -32,7 +32,7 @@ el('button',{id:'mqd-b',textContent:T('لوحة','Board'),title:'Alt+B',onclick:
 addEventListener('keydown',e=>{if(box.hidden)return;if(e.altKey&&e.code=='KeyB'){e.preventDefault();toggle()}else if(e.key=='Escape')d.classList.remove('on')});
 })(0);
 
- 
+/* عبارات جاهزة: مكان لوحدها، وبتتظبط لوحدها لما تتكتب في سطر مستقل */
 (function run(n){const box=document.getElementById('mq'),bar=box?.querySelector('#mq-bar'),w=box?.querySelector('#mq-w');if(!bar?.querySelector('[data-fix]')){if(n<600)setTimeout(run,50,n+1);return}
 const T=(a,e)=>document.documentElement.lang=='en'?e:a,page=()=>w.querySelector('.mq-pg');
 const title={textAlign:'center',fontFamily:"'Amiri',serif",fontSize:'1.5em',fontWeight:'700'},head={fontWeight:'700'},mid={textAlign:'center'},sign={textAlign:'end'};

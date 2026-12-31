@@ -1,11 +1,11 @@
- 
+/* «احفظ مشروع» والنسخة الاحتياطية: شغل كل الأدوات. بيتحمّل قبل المحررات علشان يرجّع التخزين قبل ما تقراه. */
 (()=>{
 const KEEP=new Map(),SKIP=['file','tf','of','rs','pn',
-  
+ /* الأدوات دي بتحفظ حالتها بنفسها (BACState)، فما نعيدش فتح ملفاتها علشان ما تتكررش */
  'sti','sto2','bg-f','po-f','pe-file','pe-img','eimage_add','etext_open','enotes_in'];
-window.BACState||={};  
+window.BACState||={}; /* كل أداة بتسجل هنا get و set */
 const J=(s,d)=>{try{return JSON.parse(s)??d}catch{return d}};
- 
+/* القوايم المشتركة بتتدمج ومفيش حاجة موجودة بتتمسح */
 const merge=(k,v)=>{const a=J(localStorage.getItem(k)),b=J(v);if(!Array.isArray(a)||!Array.isArray(b))return v;
  const key=x=>x?.id??JSON.stringify(x),have=new Set(a.map(key));return JSON.stringify(a.concat(b.filter(x=>!have.has(key(x)))))};
 const putLs=ls=>{for(const [k,v] of Object.entries(ls||{}))try{localStorage.setItem(k,k=='bac-notes'||k=='bac-printers'?merge(k,v):v)}catch{}};
@@ -23,7 +23,7 @@ const allFields=()=>[...document.querySelectorAll('input[id]:not([type=file]):no
 const setFields=l=>{for(const [id,v,c] of l){const e=$(id);if(e){e.value=v;e.checked=c}}};
 async function toolStates(){const o={};for(const [k,t] of Object.entries(BACState)){const s=await t.get();if(s)o[k]=s}return o}
 async function snap(){
- dispatchEvent(new Event('pagehide'));  
+ dispatchEvent(new Event('pagehide')); /* المحررات بتكتب آخر تعديل */
  const sp={};for(const [k,w] of Object.entries(A.spaces))sp[k]={pages:w.pages,base:w.base,files:w.srcs.map(x=>x.bytes)};
  return{pages:A.held||A.pages,files:A.srcs.map(x=>x.bytes),set:A.fields().map(e=>[e.id,e.value,e.checked]),
  x:{base:A.base,sp,all:allFields().map(e=>[e.id,e.value,e.checked]),inputs:[...KEEP],ls:lsAll(),books:await books(),tools:await toolStates(),im:{all:A.imAll,own:[...A.imOwn]}}}}
@@ -35,16 +35,16 @@ async function restore(p,k){
   A.imAll=x.im.all;A.imOwn.clear();for(const [i,v] of x.im.own)A.imOwn.set(i,v);setFields(x.all)}
  setFields(p.set);A.draw();$('cust').hidden=$('size').value!='c';$('pn').value=k;
  const bad=[];for(const [n,s] of Object.entries(x?.tools||{}))try{await BACState[n].set(s)}catch(e){console.error(n,e);bad.push(n)}return bad}
- 
+/* مشروع فيه تخزين: نعمل تحميل من جديد علشان كل أداة تقرا القديم المحفوظ */
 window.bacOpenProject=async(p,k)=>{if(!p.x){await restore(p,k);return}
  await books(p.x.books);sessionStorage.setItem('bac-open',JSON.stringify({k,ls:p.x.ls}));location.reload()};
- 
+/* النسخة الاحتياطية: أي ملف جوه البيانات بيتحط لوحده في الـzip */
 function pack(z,o){let n=0;const walk=v=>{if(v instanceof Blob||v instanceof Uint8Array||v instanceof ArrayBuffer){const path='b/'+(n++),b=v instanceof Blob;z.file(path,v);return{'§':path,t:b?v.type:v instanceof Uint8Array?'u':'a',n:v.name,blob:b}}
  if(Array.isArray(v))return v.map(walk);if(v&&typeof v=='object')return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,walk(x)]));return v};return walk(o)}
 async function unpack(z,v){if(v&&v['§']){const f=z.file(v['§']);if(!v.blob){const u=await f.async('uint8array');return v.t=='a'?u.buffer:u}const u=await f.async('arraybuffer');return v.n!=null?new File([u],v.n,{type:v.t}):new Blob([u],{type:v.t})}
  if(Array.isArray(v))return Promise.all(v.map(x=>unpack(z,x)));if(v&&typeof v=='object'){const o={};for(const [k,x] of Object.entries(v))o[k]=await unpack(z,x);return o}return v}
 let oldRestore;
- 
+/* ملف .carved: المشروع الحالي بس، من غير المكتبة والمفكرة وورّاق والطابعات */
 const PERSONAL=/^bac-(mirqam|warraq|notes|printers)/;
 async function exportOne(){const z=new JSZip(),p=await snap();p.x.books=[];p.x.ls=Object.fromEntries(Object.entries(p.x.ls).filter(([k])=>!PERSONAL.test(k)));
  const name=($('pn').value.trim()||'project').replace(/[\\/:*?"<>|]/g,'-');z.file('project.json',JSON.stringify(pack(z,{carved:1,name,p})));await BACLock.save(await z.generateAsync({type:'uint8array'}),name+'.carved')}

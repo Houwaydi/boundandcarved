@@ -1,4 +1,4 @@
- 
+/* منتقي ألوان واحد لكل input[type=color] في الموقع */
 (()=>{
 const css=document.createElement('style');css.textContent=`input[type=color]{-webkit-appearance:none;appearance:none;width:44px!important;height:32px!important;padding:3px!important;border-radius:8px;cursor:pointer;flex:none}input[type=color]::-moz-color-swatch{border:0;border-radius:5px}input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:5px}
 .cp{position:fixed;z-index:100002;width:248px;box-sizing:border-box;padding:12px;background:#172124;color:#e8e4da;border:1px solid #34454a;border-radius:12px;box-shadow:0 12px 40px #000a;direction:ltr;font:12px system-ui}

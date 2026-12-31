@@ -1,4 +1,4 @@
- 
+/* ورّاق: تظليل، تشكيل، حجم بالنقطة، بحث واستبدال، ديباجة، زووم وحركة */
 (function run(n){const box=document.getElementById('mq'),bar=box?.querySelector('#mq-bar'),w=box?.querySelector('#mq-w');if(!bar?.querySelector('[data-fix]')){if(n<600)setTimeout(run,50,n+1);return}
 const T=(a,e)=>document.documentElement.lang=='en'?e:a,page=()=>w.querySelector('.mq-pg');
 const el=(t,p={},to)=>{const e=Object.assign(document.createElement(t),p);to&&to.append(e);return e};
@@ -18,7 +18,7 @@ const marker=()=>{const d=panel(T('تظليل','Highlight'));for(const c of['#ff
 const harakat=()=>{const d=panel(T('التشكيل: حط المؤشر بعد الحرف','Diacritics: cursor after letter'));for(const c of'\u064E\u064B\u064F\u064C\u0650\u064D\u0652\u0651\u0670\u0640')btn('ـ'+(c=='\u0640'?'':c),()=>{sel();document.execCommand('insertText',false,c)},d).style.fontSize='22px'};
 const size=()=>{const d=panel(T('حجم الخط (نقطة): حدد الكلام','Font size (pt): select text')),apply=v=>{v=Math.max(6,Math.min(150,+v||14));sel();document.execCommand('fontSize',false,'7');page().querySelectorAll('font[size="7"]').forEach(f=>{f.removeAttribute('size');f.style.fontSize=v+'pt'});changed()};
  for(const v of[10,12,14,16,18,22,28,36,48,72])btn(v,()=>apply(v),d);el('input',{type:'number',placeholder:T('رقم تاني ثم Enter','Other, then Enter'),onkeydown:e=>{if(e.key=='Enter'){e.preventDefault();apply(e.target.value)}}},d)};
- 
+/* بحث يتجاهل التشكيل */
 const clean=s=>s.replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').toLowerCase();
 const hits=q=>{const out=[],it=document.createTreeWalker(page(),4);let t;q=clean(q);if(!q)return out;while(t=it.nextNode()){if(t.parentElement.closest('[contenteditable=false]'))continue;let s='';const map=[];[...t.data.split('')].forEach((c,i)=>{const k=clean(c);if(k){s+=k;map.push(i)}});
  for(let i=s.indexOf(q);i>=0;i=s.indexOf(q,i+q.length)){let end=map[i+q.length-1]+1;while(/[\u064B-\u0652\u0670\u0640]/.test(t.data[end]||''))end++;const r=document.createRange();r.setStart(t,map[i]);r.setEnd(t,end);out.push(r)}}return out};
@@ -27,7 +27,7 @@ const find=()=>{const d=panel(T('بحث واستبدال','Find and replace')),q
  const next=()=>{const h=hits(q.value);i=h.length?(i+1)%h.length:-1;info.textContent=h.length?`${i+1} / ${h.length}`:T('مفيش نتايج','No results');if(h.length)show(h[i])};
  el('br',{},d);btn(T('التالي','Next'),next,d);btn(T('استبدل','Replace'),()=>{const h=hits(q.value);if(i<0||!h[i])return next();show(h[i]);document.execCommand('insertText',false,r.value);i--;changed();next()},d);
  btn(T('استبدل الكل','Replace all'),()=>{const h=hits(q.value);for(const x of h.reverse()){show(x);document.execCommand('insertText',false,r.value)}info.textContent=T(`اتبدل ${h.length}`,`Replaced ${h.length}`);changed()},d);q.oninput=()=>i=-1;q.focus()};
- 
+/* ديباجة خطاب رسمي */
 const KINDS={'طلب':['أتقدم لسيادتكم بطلبي هذا، راجيًا التكرم بالموافقة على','وكلي أمل في الموافقة.'],'شكوى':['أتقدم لسيادتكم بشكواي هذه، وموضوعها','راجيًا التكرم بفحصها واتخاذ اللازم.'],'خطاب':['بالإشارة إلى الموضوع عاليه، نتشرف بإفادة سيادتكم بأن','برجاء التكرم بالعلم والإحاطة.'],'دعوة':['يسعدنا ويشرفنا دعوة سيادتكم لحضور','وحضوركم يسعدنا ويزيدنا شرفًا.'],'شكر':['يطيب لنا أن نتقدم لسيادتكم بخالص الشكر على','مع تمنياتنا بدوام التوفيق.']};
 const preamble=()=>{const d=panel(T('ديباجة خطاب رسمي','Formal letter'));const k=el('select',{},d);for(const x in KINDS)k.add(new Option(x,x));
  const [to,org,sub,body,name]=['المرسل إليه (مثال: مدير المدرسة)','الجهة','الموضوع','التفاصيل','اسم مقدم الخطاب'].map((p,i)=>el(i==3?'textarea':'input',{placeholder:p},d));
@@ -37,7 +37,7 @@ const preamble=()=>{const d=panel(T('ديباجة خطاب رسمي','Formal let
 const add=()=>{if(!page()||bar.querySelector('[data-pro]'))return;const on=[...bar.querySelectorAll('.mq-tabs button')].findIndex(b=>b.classList.contains('on'));
  for(const[t,tab,f]of[[T('🖍 تظليل ألوان','🖍 Highlight'),0,marker],[T('تشكيل','Diacritics'),0,harakat],[T('حجم بالنقطة','Point size'),0,size],[T('بحث (Ctrl+H)','Find (Ctrl+H)'),0,find],[T('ديباجة','Formal letter'),1,preamble]]){const b=btn(t,f,bar);b.dataset.pro=1;b.dataset.tab=tab;b.hidden=tab!=on}};
 add();new MutationObserver(add).observe(bar,{childList:true});
- 
+/* زووم «ميزان» + تحريك بعجلة الماوس المدوسة في أي قسم */
 let z=1;const sheet=()=>box.querySelector('#mqs:not([hidden]) .mqs-t'),zb=el('div',{id:'mqz',hidden:true,dir:'ltr'},box);
 const scene=()=>box.querySelector('#mqs:not([hidden]) .mqs-s')&&box.querySelector('#mqs main .mqs-e, #mqs main .mqs-s');
 const zoom=v=>{if(!sheet()&&scene()){window.mqZ=Math.max(.4,Math.min(3,v));window.mqScene?.();label.textContent=Math.round(window.mqZ*100)+'%';return}z=Math.max(.4,Math.min(2.5,v));const t=sheet();if(t)t.style.zoom=z;label.textContent=Math.round(z*100)+'%'};

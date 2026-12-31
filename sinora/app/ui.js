@@ -1,4 +1,4 @@
- 
+/* SINORA — الواجهة: القوايم، اللوحات، استوديو الصوت، الملاحظات، البداية، الاختصارات */
 (()=>{
 const{$,U,L,h,clamp,icon,toast}=S,V=S.video,A=S.audio;
 const P=()=>S.P;
@@ -10,7 +10,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTARE
  const p={KeyT:{type:'text',text:L('اكتب هنا','Type here'),size:.1},KeyB:{type:'square',color:'#ffb547'}}[e.code];if(p)S.addItem(p)});
 const logo=()=>{const w=h('span',{class:'logo'});w.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#161a2c"/><path d="M25 8a10 10 0 0 0 0 20z" fill="#ffb547"/><path d="M23 20a10 10 0 0 1 0 20z" fill="#5ef2c4"/></svg>';return w};
 
- 
+/* ---- نوافذ وقوايم ---- */
 function dialog(title,body,actions=[],cls=''){const d=h('dialog',{class:'sd '+cls,dir:document.documentElement.dir});const close=()=>{d.close();d.remove()};
  d.append(h('header',null,h('h3',{textContent:title}),btn('✕',close,'x',L('قفل','Close'))),h('div',{class:'body'},body),actions.length?h('footer',null,actions.map(([t,f,c])=>btn(t,()=>{if(f(close)!==false)close()},c))):null);
  d.oncancel=e=>{e.preventDefault();close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal();return{d,close}}
@@ -21,7 +21,7 @@ addEventListener('pointerdown',e=>{if(!e.target.closest('#menu,.menubtn'))closeM
 function rename(t){const i=h('input',{value:t.name,maxLength:30,placeholder:L('اسم المسار','Track name')});dialog(L('اسم المسار','Track name'),i,[[L('حفظ','Save'),()=>{S.commit();t.name=i.value.trim();S.changed()},'go']]);i.focus()}
 function editText(c){const i=h('textarea',{value:c.text,rows:2});dialog(L('النص','Text'),i,[[L('حفظ','Save'),()=>{S.commit();c.text=i.value.replace(/\n/g,' ');S.changed()},'go']]);i.focus()}
 
- 
+/* ---- الأوامر: مصدر واحد للقوايم والاختصارات ولوحة الأوامر ---- */
 const has=()=>!U.sel.size;
 const C={
  new:['مشروع جديد','New project','',()=>start(true)],
@@ -79,7 +79,7 @@ const items=(...ks)=>ks.map(k=>k&&[name(k),()=>run(k),C[k][2]]);
 const MENUS=[['الملف','File',['new','open','save',0,'import','srt','record',0,'export','png','srtout']],['تعديل','Edit',['undo','redo',0,'cut','copy','paste','dup',0,'split','trimin','trimout','del','rdel','all']],
  ['التايملاين','Timeline',['vtrack','atrack',0,'in','out','clear','rlift','rripple',0,'gaps','marker','cross',0,'snap','ripple','fit']],['الصوت','Audio',['norm','silence',0,'record','loop']],['عرض ومساعدة','View & help',['notes','note','full',0,'find','keys','lang']]];
 
- 
+/* ---- الشريط العلوي وشريط الأدوات ---- */
 function topbar(){const bar=$('#top');const nm=h('input',{id:'pname',value:P().name,placeholder:L('اسم المشروع','Project name'),maxLength:60,onchange:e=>{P().name=e.target.value.trim();S.autosave()}});
  bar.replaceChildren(btn([logo(),h('b',{textContent:'SINORA'})],()=>start(),'brand',L('شاشة البداية','Start screen')),h('span',{class:'mode',textContent:P().mode=='audio'?L('استوديو الصوت','Audio studio'):L('غرفة المونتاج','Edit suite')}),
   h('nav',null,MENUS.map(([a,e,ks])=>btn(L(a,e),ev=>{const r=ev.currentTarget.getBoundingClientRect();popup(items(...ks),document.documentElement.dir=='rtl'?r.right:r.left,r.bottom+4)},'menubtn'))),
@@ -99,7 +99,7 @@ function state(){const set=(id,on)=>$(id)?.classList.toggle('on',on);set('#t_sel
  $('#hint').textContent=tip}
 function clock(){const o=$('#clock');if(o)o.textContent=S.tc(U.time,true)+' / '+S.tc(S.total(),true)}
 
- 
+/* ---- اللوحة الجانبية: المكتبة والإضافات ---- */
 let tab='files';
 const PRESETS=[['وضوح الكلام','Clear voice',{fx:{hp:90,mid:4,treble:2}}],['بودكاست دافي','Warm podcast',{fx:{hp:70,bass:3,mid:2,treble:1}}],['تليفون','Telephone',{fx:{hp:400,lp:3400,mid:6}}],['راديو','Radio',{fx:{hp:300,lp:4500,mid:8}}],['جهير قوي','Bass boost',{fx:{bass:9}}],['تحت المية','Underwater',{fx:{lp:500,echo:.2}}],['صدى','Echo',{fx:{echo:.45}}],['شيل الزنّة','Cut rumble',{fx:{hp:120}}],['دخول وخروج ناعم','Soft fades',{fi:1,fo:1}]];
 const LOOKS=[['أبيض وأسود','Black & white',{sat:0,contrast:1.1}],['سينمائي','Cinema',{contrast:1.2,sat:.85,light:.95}],['دافي','Warm',{sepia:.35,sat:1.25}],['بارد','Cool',{hue:12,sat:.9}],['زاهي','Vivid',{sat:1.6,contrast:1.1}],['قديم','Vintage',{sepia:.6,contrast:.9,light:1.08}],['حالم','Dreamy',{blur:1.5,light:1.15,sat:1.2}],['خلفية مغبشة','Blur',{blur:10}],['ليلي','Night',{light:.7,sat:.7,hue:20}]];
@@ -126,7 +126,7 @@ function library(){const audio=P().mode=='audio',tabs=audio?[['files','المل�
    card(L('اعكس الصوت','Reverse'),()=>applyTo(isSound,c=>{c.rev=!c.rev}),L('شغّله من الآخر للأول','Play backwards')),card(name('cross'),()=>run('cross'),L('المقطعين يذوبوا في بعض','Blend two clips')),card(name('record'),recorder,L('ينزل على المؤشر','Lands at the playhead'))));
  $('#left').replaceChildren(h('div',{class:'tabs'},tabs.map(([k,a,e])=>btn(L(a,e),()=>{tab=k;library()},k==tab?'on':''))),body)}
 
- 
+/* ---- لوحة الخصائص ---- */
 const openSec=new Set(['time','sound','text','pos','set']);
 function section(key,title,...kids){return h('details',{open:openSec.has(key),ontoggle:e=>e.target.open?openSec.add(key):openSec.delete(key)},h('summary',{textContent:title}),kids)}
 function slider(label,value,min,max,step,def,apply,fmt=v=>+v.toFixed(2)){const out=h('output',{textContent:fmt(value)}),r=h('input',{type:'range',min,max,step,value});let began=false;
@@ -166,7 +166,7 @@ function inspector(){const box=$('#right');if(box.contains(document.activeElemen
  const sc=box.scrollTop;box.replaceChildren(...out);box.scrollTop=sc}
 const TARGETS=[[-14,'ستريمنج ‎-14 LUFS','Streaming -14 LUFS'],[-16,'بودكاست ‎-16 LUFS','Podcast -16 LUFS'],[-19,'بودكاست مونو ‎-19','Mono podcast -19'],[-23,'إذاعة وتلفزيون ‎-23','Broadcast -23']];
 
- 
+/* ---- استوديو الصوت: راسم الطيف + المعادل + الرف + المكسر ---- */
 const EQP=[['مسطّح','Flat',[0,0,0,0,0,0,0,0,0,0]],['صوت بشري','Voice',[-8,-5,-1,-2,0,1,3,3,1,0]],['موسيقى','Music',[3,3,1,0,-1,0,1,2,3,3]],['جهير','Bass',[6,5,4,2,0,0,0,0,0,0]],['لمعة','Air',[0,0,0,0,0,0,1,2,4,5]],['شيل الدوشة','Less mud',[-3,-2,-1,-4,-3,0,1,1,0,0]]];
 let eqCv,lufsOut,studioKey='';
 const fx=f=>Math.log(f/20)/Math.log(1000),eqY=(g,H)=>H/2-g/18*(H/2-12);
@@ -204,14 +204,14 @@ function drawEQ(){const c=eqCv;if(!c||!c.isConnected||!c.clientWidth)return;cons
  const an=A.spectrum;if(an&&U.playing){spec||=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(spec);g.fillStyle=acc;g.globalAlpha=.3;const nyq=A.ctx.sampleRate/2;for(let x=0;x<W;x+=3){const f=20*Math.pow(1000,x/W),v=spec[Math.min(spec.length-1,f/nyq*spec.length|0)]/255;g.fillRect(x,H-v*H,2,v*H)}g.globalAlpha=1}
  const pts=A.BANDS.map((f,i)=>[fx(f)*W,eqY(P().master.eq[i],H)]);g.strokeStyle=acc;g.lineWidth=2.5;g.beginPath();g.moveTo(0,pts[0][1]);let px=0,py=pts[0][1];for(const[x,y]of[...pts,[W,pts[9][1]]]){g.bezierCurveTo((px+x)/2,py,(px+x)/2,y,x,y);px=x;py=y}g.stroke();
  pts.forEach(([x,y],i)=>{g.fillStyle='#fff';g.beginPath();g.arc(x,y,6,0,7);g.fill();g.fillStyle='#8a93a8';const f=A.BANDS[i];g.fillText(f<1000?f:f/1000+'k',x-8,H-4)})}
- 
+/* عدادات مستوى الصوت */
 const peakOf=an=>{if(!an||!U.playing)return 0;const d=new Float32Array(an.fftSize);an.getFloatTimeDomainData(d);let p=0;for(const v of d)p=Math.max(p,Math.abs(v));return p};
 function meters(){const vu=$('#vu');if(vu){const g=vu.getContext('2d');g.clearRect(0,0,110,22);A.meters().forEach((an,i)=>{const p=peakOf(an),db=20*Math.log10(p+1e-6),w=clamp((db+54)/54,0,1)*110;g.fillStyle='#ffffff14';g.fillRect(0,i*12,110,9);g.fillStyle=db>-1?'#ff5470':db>-9?'#ffd166':'#5ef2c4';g.fillRect(0,i*12,w,9)})}
  if($('#studio').offsetParent){drawEQ();for(const ch of document.querySelectorAll('.mixer .ch'))ch.querySelector('.vm').style.setProperty('--p',Math.min(1,peakOf(A.stripMeter(ch.dataset.id))))}
  clock()}
 V.onTime(meters);
 
- 
+/* ---- درج الملاحظات ---- */
 function addNote(t){P().notes.unshift({id:S.uid(),text:'',t:t??null,done:false});S.changed();drawer(true);notesList();$('#notes textarea')?.focus()}
 function notesList(){const box=$('#notes .list');if(!box||box.contains(document.activeElement))return;const n=P().notes;
  box.replaceChildren(...(n.length?n.map(x=>h('div',{class:'note'+(x.done?' done':'')},h('header',null,h('input',{type:'checkbox',checked:x.done,title:L('خلصت','Done'),onchange:e=>{x.done=e.target.checked;e.target.blur();S.changed()}}),x.t!=null?btn('⏱ '+S.tc(x.t,true),()=>V.seek(x.t),'chip',L('روح للمكان ده','Jump there')):btn(L('اربط بالمؤشر','Pin to playhead'),()=>{x.t=U.time;S.changed()},'chip'),h('span',{class:'sp'}),btn('✕',()=>{n.splice(n.indexOf(x),1);S.changed()},'x',L('مسح الملاحظة','Delete note'))),
@@ -224,7 +224,7 @@ function buildDrawer(){const d=$('#notes'),grip=h('button',{type:'button',class:
  const exp=()=>{const t=P().notes.map(n=>(n.done?'[x] ':'[ ] ')+(n.t!=null?'('+S.tc(n.t,true)+') ':'')+n.text).join('\r\n\r\n');if(!t)return toast(L('مفيش ملاحظات.','No notes.'));S.download(new Blob(['\ufeff'+t]),S.fname()+'-notes.txt')};
  d.replaceChildren(grip,h('div',{class:'sheet'},h('header',null,h('h3',{textContent:L('النوتة','Notes')}),btn('✕',()=>drawer(false),'x')),h('div',{class:'pair'},btn(L('＋ ملاحظة','＋ Note'),()=>addNote(null),'go'),btn(L('＋ عند المؤشر','＋ At playhead'),()=>addNote(U.time))),h('div',{class:'list'}),btn(L('تنزيل كملف نصي','Download as text'),exp,'wide')));notesList()}
 
- 
+/* ---- الحفظ والتصدير والتسجيل ---- */
 const PACK='SINPACK1';
 function saveFile(){S.flush();const files=P().media.filter(m=>m.file),lost=P().media.length-files.length;
  const head=new TextEncoder().encode(JSON.stringify({project:S.serialize(),files:files.map(m=>({id:m.id,name:m.file.name,type:m.file.type,size:m.file.size}))}));
@@ -269,7 +269,7 @@ function recorder(){V.pause();let rec=null,streams=[],timer,extra;
  const w=dialog(L('تسجيل','Record'),[h('label',{class:'nf'},h('span',{textContent:L('المايك','Microphone')}),mic),h('label',{class:'nf'},h('span',{textContent:L('الكاميرا','Camera')}),cam),view,note,h('div',{class:'pair'},btn(L('مايك بس','Mic only'),()=>go('mic')),btn(L('كاميرا','Camera'),()=>go('cam')),btn(L('الشاشة','Screen'),()=>go('screen'))),btn(L('■ وقّف واحفظ','■ Stop & keep'),()=>rec?.stop(),'go wide')],[],'rec');
  const end=()=>{if(rec){rec.onstop=null;rec.stop();rec=null}stopAll()};w.d.addEventListener('close',end);w.d.querySelector('.x').addEventListener('click',end)}
 
- 
+/* ---- شاشة البداية: اختار نوع الشغل والمقاس ---- */
 const SIZES=[[1920,1080,'يوتيوب وعريض','Widescreen'],[1080,1920,'ريلز وستوري','Reels & Stories'],[1080,1080,'مربع','Square'],[1080,1350,'بوست طولي','Portrait post'],[2560,1080,'سينما','Cinema 21:9'],[1440,1080,'كلاسيك 4:3','Classic 4:3']];
 function start(fresh){V.pause();$('#home')?.remove();const home=h('div',{id:'home',dir:document.documentElement.dir}),wrap=h('div',{class:'wrap'});home.append(wrap);document.body.append(home);
  const enter=p=>{const hadWork=P().tracks.some(t=>t.clips.length)||P().notes.length;const go=()=>{V.reset();S.load(p);rebuild();S.autosave();home.remove();setTimeout(S.timeline.fit,60)};
@@ -290,7 +290,7 @@ function start(fresh){V.pause();$('#home')?.remove();const home=h('div',{id:'hom
   wrap.replaceChildren(h('h2',{textContent:L('نوع الشغل الصوتي','Kind of audio work')}),cards,h('div',{class:'line'},btn(L('رجوع','Back'),first),btn(L('افتح الاستوديو','Open studio'),()=>{const k=KINDS[kind],p=S.blank('audio',{sr:k[2],ch:k[3],target:k[4]});if(kind<2){p.master.comp=true;p.master.thr=-20;p.master.eq=[...EQP[1][2]]}enter(p)},'go')));mark();document.body.classList.add('au')};
  first()}
 
- 
+/* ---- الاختصارات ولوحة الأوامر ---- */
 function shortcuts(){const extra=[['← →',L('فريم ورا / قدام (Shift = ثانية)','Frame step (Shift = 1s)')],['J / L',L('٥ ثواني ورا / قدام','Back / forward 5s')],['↑ ↓',L('حد المقطع اللي قبل / بعد','Previous / next edit')],['Home / End',L('الأول / الآخر','Start / end')],['Ctrl + Wheel',L('تكبير عند الماوس','Zoom at cursor')],['Shift + Drag',L('على المسطرة: نطاق','On ruler: range')],['Alt + Drag',L('من غير التصاق','No snapping')],['Esc',L('إلغاء التحديد','Deselect')]];
  dialog(L('الاختصارات','Shortcuts'),h('div',{class:'keys'},[...Object.entries(C).filter(([,v])=>v[2]).map(([k,v])=>[v[2],name(k)]),...extra].map(([k,t])=>h('p',null,h('kbd',{textContent:k,dir:'ltr'}),h('span',{textContent:t})))),[],'wide')}
 function palette(){const i=h('input',{placeholder:L('اكتب اللي عايز تعمله…','Type what you want to do…')}),list=h('div',{class:'cmds'});let w,cur=0,found=[];
@@ -306,10 +306,10 @@ function keys(e){if($('#home')||document.querySelector('dialog[open]')||V.export
   if(move){e.preventDefault();move()}return}
  if(f){e.preventDefault();if(e.repeat&&f=='play')return;run(f)}}
 addEventListener('keydown',keys);
- 
+/* مسافة على زرار مايضغطوش مرتين */
 addEventListener('keyup',e=>{if(e.code=='Space'&&e.target.closest('button')&&!document.querySelector('dialog[open]'))e.preventDefault()});
 
- 
+/* كليك يمين */
 addEventListener('contextmenu',e=>{if(e.target.closest('input,textarea,dialog'))return;e.preventDefault();const el=e.target.closest('.clip'),row=e.target.closest('#rows .row');
  if(el){if(!U.sel.has(el.dataset.id)){U.sel=new Set([el.dataset.id]);S.render()}return popup(items('split','cut','copy','dup',0,'del','rdel','trimin','trimout',0,'norm','silence','cross'),e.clientX,e.clientY)}
  if(row){U.tsel=row.dataset.id;S.render();if(e.target.closest('.head'))return trackMenu(P().tracks.find(t=>t.id==U.tsel),e.clientX,e.clientY)}
@@ -319,7 +319,7 @@ function trackMenu(t,x,y){const list=P().tracks,i=list.indexOf(t),move=d=>{const
  popup([[L('تغيير الاسم','Rename'),()=>rename(t)],[L('حدد كل مقاطعه','Select its clips'),()=>{U.sel=new Set(t.clips.map(c=>c.id));S.render()}],[L('لمّ الفراغات','Close gaps'),()=>{U.tsel=t.id;S.closeGaps()}],0,[L('حرّكه لفوق','Move up'),()=>move(-1),'',list[i-1]?.type!=t.type],[L('حرّكه لتحت','Move down'),()=>move(1),'',list[i+1]?.type!=t.type],
   [t.type=='video'?L('مسار صورة جديد','New video track'):L('مسار صوت جديد','New audio track'),()=>S.addTrack(t.type)],0,[L('مسح المسار','Delete track'),()=>{S.commit();list.splice(list.indexOf(t),1);S.changed()},'',list.filter(x=>x.type==t.type).length<2&&t.type=='audio']],x,y)}
 
- 
+/* ---- التجميع ---- */
 function setView(v){U.view=v;layout();S.render()}
 function layout(){const audio=P().mode=='audio';document.body.classList.toggle('au',audio);document.body.dataset.view=audio?'studio':U.view=='studio'?'studio':'preview';
  const sw=$('#viewsw');sw.replaceChildren(...(audio?[]:[btn(L('المعاينة','Preview'),()=>setView('main'),U.view!='studio'?'on':''),btn(L('هندسة الصوت','Audio desk'),()=>setView('studio'),U.view=='studio'?'on':'')]))}
@@ -331,7 +331,7 @@ $('#viewer').append(V.cv);
 $('#files').onchange=async e=>{const f=[...e.target.files];e.target.value='';await S.importFiles(f)};
 $('#srt').onchange=e=>{const f=e.target.files[0];e.target.value='';f&&S.importSRT(f)};
 $('#proj').onchange=e=>{const f=e.target.files[0];e.target.value='';f&&openFile(f)};
- 
+/* إفلات في أي مكان برا التايملاين */
 let depth=0;
 addEventListener('dragenter',e=>{if(e.dataTransfer.types.includes('Files')){depth++;document.body.classList.add('drop')}});
 addEventListener('dragleave',()=>{if(--depth<=0){depth=0;document.body.classList.remove('drop')}});
@@ -340,17 +340,17 @@ addEventListener('drop',async e=>{e.preventDefault();depth=0;document.body.class
  const proj=files.find(f=>/\.sinora$/i.test(f.name));if(proj)return openFile(proj);$('#home')?.remove();
  for(const f of files.filter(f=>/\.srt$/i.test(f.name)))await S.importSRT(f);
  const got=await S.importFiles(files.filter(f=>!/\.srt$/i.test(f.name)));
-  
+ /* على المعاينة: ينزل في التايملاين على طول. في أي مكان تاني: يتضاف للمكتبة */
  if(e.target.closest?.('#center')){let at=U.time;for(const m of got){S.addMedia(m,at);at+=m.dur}}});
 addEventListener('drop',()=>{depth=0;document.body.classList.remove('drop')},true);
- 
+/* ارتفاع التايملاين وعرض اللوحات بالسحب */
 for(const[id,prop,calc,min,max]of[['#hsplit','--th',e=>innerHeight-e.clientY,180,()=>innerHeight*.72],['#lsplit','--lw',e=>document.documentElement.dir=='rtl'?innerWidth-e.clientX:e.clientX,180,()=>420],['#rsplit','--rw',e=>document.documentElement.dir=='rtl'?e.clientX:innerWidth-e.clientX,200,()=>440]]){
  const el=$(id),saved=localStorage['sinora'+prop];if(saved)document.body.style.setProperty(prop,saved);
  el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);el.onpointermove=m=>{const v=clamp(calc(m),min,max())+'px';document.body.style.setProperty(prop,v);localStorage['sinora'+prop]=v;S.paintSoon()};el.onpointerup=()=>el.onpointermove=el.onpointerup=null};
  el.ondblclick=()=>{document.body.style.removeProperty(prop);delete localStorage['sinora'+prop];S.paintSoon()}}
 
 S.ui={rename,editText,trackMenu,popup,dialog};
- 
+/* آخر شغل */
 document.documentElement.lang=localStorage.sinoraLang||'ar';document.documentElement.dir=document.documentElement.lang=='en'?'ltr':'rtl';
 try{const old=localStorage.sinora2||localStorage.sinora;if(old)S.load(S.migrate(JSON.parse(old)))}catch{toast(L('ما قدرتش أرجّع آخر شغل.','Could not restore your last work.'))}
 rebuild();start();setTimeout(S.timeline.fit,80);

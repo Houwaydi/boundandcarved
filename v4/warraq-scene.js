@@ -1,4 +1,4 @@
- 
+/* ورّاق: «مشهد» (عروض بعناصر وحركة) و«دفتر» (ورق مسطر). كل قسم بشاشته لوحده */
 (function run(n){const box=document.getElementById('mq');if(!box||!document.getElementById('mq-st')){if(n<400)setTimeout(run,25,n+1);return}
 const nav=box.querySelector('nav'),T=(a,e)=>document.documentElement.lang=='en'?e:a;
 const el=(t,p={},to)=>{const e=Object.assign(document.createElement(t),p);to&&to.append(e);return e};
@@ -84,7 +84,7 @@ function present(){const v=el('div',{className:'mqs-show',tabIndex:0,dir:'ltr'},
  const key=e=>{e.preventDefault();e.stopPropagation();if(e.key=='Escape')end();else if(['ArrowLeft',' ','Enter','ArrowDown','PageDown'].includes(e.key))next();else if(['ArrowRight','ArrowUp','PageUp'].includes(e.key)&&i){i--;show()}};
  addEventListener('keydown',key,true);v.onclick=next;v.requestFullscreen?.().then(show,()=>{});show()}
 function print2(size,margin=0){pageCss.textContent=`@page{size:${size};margin:${margin}}`;document.head.append(pageCss);setTimeout(print,200)}
- 
+/* دفتر */
 const P={kind:'lines',gap:8,color:'#8aa9c9',paper:'#ffffff',size:'210,297',top:15,side:12,thick:.25,head:'',fields:'1',margin:'1',num:'',pages:1};
 function sheet(n){const[w,h]=P.size.split(',').map(Number),g=Math.max(3,+P.gap||8),en=document.documentElement.lang=='en',l=+P.side,r=w-l,b=h-12;let t=+P.top,s='';
  const line=(x1,y1,x2,y2,k=1,dash='',c=P.color)=>s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${P.thick*k}" stroke-dasharray="${dash}"/>`;
@@ -113,7 +113,7 @@ function daftar(){ws.textContent='';ws.style.gridTemplateColumns='1fr 1fr 250px'
  field(T('هامش فوق (مم)','Top margin (mm)'),'top','number');field(T('هامش الجنب (مم)','Side margin (mm)'),'side','number');field(T('عنوان الصفحة','Page title'),'head','text');
  field(T('خانة الاسم والتاريخ','Name and date'),'fields',0,yn);field(T('خط الهامش','Margin line'),'margin',0,yn);field(T('ترقيم','Page numbers'),'num',0,yn);field(T('عدد الصفحات','Pages'),'pages','number');
  button(T('PDF / طباعة','PDF / Print'),()=>{const c=Math.max(1,Math.min(400,Math.round(P.pages)||1));out.innerHTML=Array.from({length:c},(_,i)=>`<div>${sheet(i+1)}</div>`).join('');print2(P.size.split(',').map(x=>x+'mm').join(' '))},side);paint()}
- 
+/* لوحة: ورق ملاحظات تسحبه بين خانات */
 function board(){const KEY='bac-warraq-board';let B;try{B=JSON.parse(localStorage.getItem(KEY))}catch{}B||=[[],[],[],[]];
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(B))}catch{}};ws.textContent='';ws.style.gridTemplateColumns='1fr 1fr 1fr';
  const bar=el('header',{},ws),main=el('main',{},ws);main.style.cssText='grid-column:1/4;overflow:auto;display:grid;grid-template-columns:repeat(4,minmax(180px,1fr));gap:10px;padding:12px;direction:inherit';
@@ -124,7 +124,7 @@ function board(){const KEY='bac-warraq-board';let B;try{B=JSON.parse(localStorag
    const t=el('div',{className:'mqs-note',contentEditable:'plaintext-only',dir:'auto',textContent:o.t,oninput:()=>{o.t=t.innerText;save()}},card);t.style.cssText='min-height:40px;outline:0;white-space:pre-wrap;overflow-wrap:anywhere';
    if(o.img)el('img',{src:o.img,style:'max-width:100%;border-radius:4px'},card);const tools=el('div',{},card);button('🖼',()=>{if(o.img){delete o.img;save();board();return}const i=el('input',{type:'file',accept:'image/*',onchange:()=>{const m=new Image();m.onload=()=>{const k=Math.min(1,500/m.width),c=el('canvas',{width:m.width*k,height:m.height*k});c.getContext('2d').drawImage(m,0,0,c.width,c.height);o.img=c.toDataURL('image/jpeg',.8);save();board()};m.src=URL.createObjectURL(i.files[0])}});i.click()},tools).title=T('ضيف أو شيل صورة','Add or remove picture');button('●',()=>{const k=['#fff3a6','#cdeccf','#cfe3ff','#ffd6cc'];o.c=k[(k.indexOf(o.c)+1)%4];save();board()},tools).title=T('غيّر اللون','Change color');button('×',()=>{B[c].splice(i,1);save();board()},tools).title=T('امسح','Delete')});
   button(T('+ ورقة','+ Note'),()=>{B[c].push({t:'',c:'#fff3a6'});save();board()},col).style.marginTop='8px'})}
- 
+/* التنقل: القسمين دول ليهم شاشتهم، ومتن وميزان زي ما هما */
 for(const[m,a,b]of[['df','دفتر','كراسات'],['bd','لوحة','أفكار ومهام']]){const x=el('button',{innerHTML:a+'<br><small>'+b+'</small>'});x.dataset.m=m;nav.lastElementChild.before(x)}
 nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;
  if(m=='sl'||m=='df'||m=='sh'||m=='bd'){e.stopPropagation();mode=m;box.dataset.own=m;ws.hidden=false;nav.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b));if(m=='sl'){load();scene()}else if(m=='df')daftar();else if(m=='bd')board();else window.mqIO.mizan({ws,out,print2,el,button,T})}

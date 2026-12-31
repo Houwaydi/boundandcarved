@@ -3,7 +3,7 @@ $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $data = Join-Path $PSScriptRoot 'data'
 $file = Join-Path $data 'data.json'
 $base = 'http://localhost:8377'
-$types = @{'.html'='text/html; charset=utf-8';'.js'='text/javascript; charset=utf-8';'.css'='text/css; charset=utf-8';'.json'='application/json';'.png'='image/png';'.svg'='image/svg+xml';'.pdf'='application/pdf';'.woff2'='font/woff2';'.wasm'='application/wasm'}
+$types = @{'.html'='text/html; charset=utf-8';'.js'='text/javascript; charset=utf-8';'.css'='text/css; charset=utf-8';'.json'='application/json';'.png'='image/png';'.svg'='image/svg+xml';'.pdf'='application/pdf';'.woff2'='font/woff2';'.wasm'='application/wasm';'.mjs'='text/javascript'}
 $l = New-Object Net.HttpListener
 $l.Prefixes.Add("$base/")
 try { $l.Start() } catch { Write-Host 'Already running, or port 8377 is busy.'; if (-not $NoBrowser) { Start-Process "$base/v4/index.html" }; return }

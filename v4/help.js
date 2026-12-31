@@ -1,4 +1,4 @@
- 
+// الخطوة 16: خريطة «عايز أعمل إيه» وشرح الأدوات. [الأداة, الهدف, الشرح, goal, explanation]
 (()=>{
 const H=window.BAC_HELP=[
 ['أعمل كتاب','Make a book',[
@@ -37,7 +37,7 @@ const H=window.BAC_HELP=[
 ['مكتبتي','أنظّم كتبي وملفاتي','ISBN ووسوم وبحث.','Organise books','ISBN, tags and search.'],
 ['دليل الطابعات والخامات','أعرف ورقي ينفع ولا لأ','مواصفات بمصادرها وفحص وزن الورق.','Check printer and paper','Sourced specs and paper weight check.'],
 ['قاموس المشاكل','الكتاب فيه عيب','دوّر بالمشكلة تلاقي السبب والحل.','Fix a binding problem','Search by problem.']]]];
- 
+// 16ب: كل زرار وخانة. السطر: اسم|شرح|name|explanation
 const C=window.BAC_CTL={
 'تجهيز الصفحات':`
 ضيف للملفات الحالية|متعلّمة: الملف الجديد يتضاف بعد القديم.|Add to current files|Ticked: new files are added after the old ones.

@@ -1,4 +1,4 @@
- 
+/* تسمية أي ملف قبل تنزيله */
 (()=>{const P=HTMLAnchorElement.prototype,click=P.click,send=P.dispatchEvent;let q=[],dlg;
 const save=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;click.call(a);setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
 const split=n=>{const i=n.lastIndexOf('.');return i>0?[n.slice(0,i),n.slice(i)]:[n,'']};

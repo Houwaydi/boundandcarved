@@ -1,4 +1,4 @@
- 
+/* نسخة احتياطية (localStorage + IndexedDB). في النسخة المحمولة بتتحفظ لوحدها في portable/data */
 (async()=>{
 const portable=location.hostname=='localhost'&&location.port=='8377';
 const wait=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
@@ -47,7 +47,7 @@ let busy=false;
 inp.onchange=async()=>{if(!inp.files[0]||!confirm('الاسترجاع هيستبدل المحفوظ هنا. تكمّل؟'))return;busy=true;
  try{await restore(JSON.parse(await inp.files[0].text()));localStorage.removeItem('bac-stamp');if(portable)await push();location.reload()}catch(e){busy=false;alert(e.message)}};
 btn('استرجاع',()=>inp.click());document.body.append(bar);
- 
+/* دوسة على الشعار: خاتمة حفظ */
 {const css=document.createElement('style');css.textContent=`#rail>svg{cursor:pointer}#bac-keep{border:2px solid #c9a24b;background:#1b2342;color:#f3ead6;font-family:Amiri,serif;text-align:center;padding:24px 20px;width:min(420px,88vw)}#bac-keep::backdrop{background:#0b0f1fcc}#bac-keep h2{color:#e6c675;font-size:34px;margin:0 0 12px;direction:ltr;animation:bacink 1.1s ease-out}#bac-keep p{margin:2px 0;line-height:1.9;color:#cdbd93}#bac-keep button{font:inherit;font-size:17px;margin:14px 4px 0;padding:6px 16px;background:none;color:#f3ead6;border:1px solid #c9a24b;cursor:pointer}@keyframes bacink{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}@media(prefers-reduced-motion:reduce){#bac-keep h2{animation:none}}`;document.head.append(css);
  const open=()=>{const d=document.createElement('dialog');d.id='bac-keep';d.dir='rtl';d.innerHTML='<h2>BoundAndCarved</h2>';
   for(const[t,f]of[['احفظ نسخة',()=>bar.children[0].click()],['استرجع نسخة',()=>inp.click()],['ارجع للشغل',()=>{}]]){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{d.close();f()};d.append(b)}

@@ -1,4 +1,4 @@
- 
+/* ورّاق: الخطوط، البراويز، الاختصارات، الجيب، وواجهة إنجليزي */
 (function run(n){const box=document.getElementById('mq'),st=document.getElementById('mq-st');if(!st){if(n<400)setTimeout(run,25,n+1);return}
 const bar=box.querySelector('#mq-bar'),w=box.querySelector('#mq-w'),page=()=>w.querySelector('.mq-pg');
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};

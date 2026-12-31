@@ -1,5 +1,5 @@
-
-
+/* تفريغ الخلفية: نموذج u2netp (رخصة Apache-2.0) بيشتغل محلي بـ onnxruntime-web (MIT). مفيش رفع لأي سيرفر.
+   كل صورة ليها: قناع تلقائي (بحجم شغل أقصاه 1600) + طبقة تعديل بالفرشة. التصدير بمقاس الصورة الأصلي. */
 window.BACBg=(root,hooks)=>{
 const {tr,en}=hooks,T=(a,e)=>en()?e:a,WORK=1600,SIDE=320;
 Object.assign(hooks.EN,{'تفريغ الخلفية':'Background removal','ضيف صور (ممكن كذا صورة)':'Add images (several allowed)','طريقة التفريغ':'Method',
@@ -44,7 +44,7 @@ async function aiMask(it){
  const big=cv(it.w,it.h),bx=big.getContext('2d',{willReadFrequently:true});bx.imageSmoothingQuality='high';bx.drawImage(c,0,0,it.w,it.h);
  const bd=bx.getImageData(0,0,it.w,it.h).data,m=new Uint8ClampedArray(it.w*it.h);for(let i=0;i<m.length;i++)m[i]=bd[4*i];return m;
 }
- 
+/* لون الخلفية: بناخده من حرف الصورة، ونشيل المتصل بالأطراف بس (إلا لو طلب من جوه كمان) */
 function colorMask(it){
  const {w,h}=it,d=it.small.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,edge=[];
  for(let x=0;x<w;x++)edge.push(x,(h-1)*w+x);for(let y=0;y<h;y++)edge.push(y*w,y*w+w-1);
@@ -57,7 +57,7 @@ function colorMask(it){
  while(head<tail){const i=q[head++],x=i%w;if(x)push(i-1);if(x<w-1)push(i+1);if(i>=w)push(i-w);if(i<w*(h-1))push(i+w)}
  return m;
 }
- 
+/* فلتر منفصل (أفقي ثم رأسي) */
 function pass(src,w,h,r,fn){let a=src;for(const [n,lines,step,row] of[[w,h,1,w],[h,w,w,1]]){const out=new Uint8ClampedArray(a.length),buf=[];for(let l=0;l<lines;l++){const base=l*row;for(let i=0;i<n;i++){buf.length=0;for(let j=Math.max(0,i-r);j<=Math.min(n-1,i+r);j++)buf.push(a[base+j*step]);out[base+i*step]=fn(buf)}}a=out}return a}
 const fMin=b=>{let m=255;for(const v of b)if(v<m)m=v;return m},fMax=b=>{let m=0;for(const v of b)if(v>m)m=v;return m},fAvg=b=>{let s=0;for(const v of b)s+=v;return s/b.length};
 function refine(it){
@@ -68,7 +68,7 @@ function refine(it){
  if(fe)m=pass(m,it.w,it.h,fe,fAvg);
  it.edged=m;
 }
- 
+/* القناع النهائي كصورة: الشفافية = القناع، وتعديل الفرشة فوقه */
 function maskCanvas(it){
  const c=cv(it.w,it.h),x=c.getContext('2d'),im=x.createImageData(it.w,it.h),p=it.paint.getContext('2d',{willReadFrequently:true}).getImageData(0,0,it.w,it.h).data;
  for(let i=0;i<it.w*it.h;i++){const a=it.edged?it.edged[i]:255,o=p[4*i+3]/255;im.data[4*i+3]=a*(1-o)+p[4*i]*o}

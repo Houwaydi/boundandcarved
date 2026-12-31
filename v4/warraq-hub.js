@@ -1,4 +1,4 @@
- 
+/* ورّاق: مركز جانبي (أدوات Ctrl+K، تصحيح وتشكيل F7، طباعة) */
 (function run(n){const box=document.getElementById('mq');if(!box?.querySelector('[data-pro]')){if(n<600)setTimeout(run,50,n+1);return}
 const T=(a,e)=>document.documentElement.lang=='en'?e:a,el=(t,p={},to)=>{const e=Object.assign(document.createElement(t),p);to&&to.append(e);return e};
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -12,15 +12,15 @@ el('style',{textContent:`#mqh-f{position:fixed;z-index:100006;left:12px;bottom:6
 @media print{#mqh-f,#mqh-p{display:none!important}html.mqh-gray body>*{filter:grayscale(1)}html.mqh-mirror body>*{transform:scaleX(-1)}html.mqh-ink body *{background-color:transparent!important;box-shadow:none!important;text-shadow:none!important}
 html.mqh-wm body::after{content:attr(data-wm);position:fixed;top:45%;left:0;right:0;text-align:center;font-size:64px;color:#0002;transform:rotate(-30deg)}
 html.mqh-board body>*:not(#mqh-pr){display:none!important}html.mqh-board #mqh-pr{display:block;columns:2}#mqh-pr div{break-inside:avoid;border:1px solid #555;border-radius:5px;padding:8px;margin:0 0 8px;white-space:pre-wrap}#mqh-pr img{max-width:100%}}`},document.head);
- 
+/* آخر مكان كتابة في أي قسم */
 let target,range;const editable=e=>e&&box.contains(e)&&!e.closest('#mqh-p')&&(e.isContentEditable||e.tagName=='TEXTAREA');
 box.addEventListener('focusin',e=>{if(editable(e.target)){target=e.target;target.spellcheck=true}});
 document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.rangeCount&&target?.contains(s.anchorNode))range=s.getRangeAt(0).cloneRange()});
 const back=()=>{if(!target?.isConnected){alert(T('دوس جوه مكان الكتابة الأول.','Click where you want to write first.'));return false}target.focus({preventScroll:true});if(range&&target.contains(range.startContainer)){const s=getSelection();s.removeAllRanges();s.addRange(range)}return true};
 const type=t=>{if(back())document.execCommand('insertText',false,t)};
- 
+/* التصحيح */
 const BASE=Object.fromEntries("الى:إلى او:أو ان:أن اذا:إذا لان:لأن الان:الآن انا:أنا انت:أنت انتم:أنتم اي:أي ايضا:أيضًا اخر:آخر اول:أول اكثر:أكثر اقل:أقل امام:أمام اسبوع:أسبوع اسرة:أسرة اهم:أهم اعلى:أعلى اسفل:أسفل ارجو:أرجو اتقدم:أتقدم احد:أحد اربعة:أربعة اشهر:أشهر اعمال:أعمال اوراق:أوراق اسعار:أسعار اعلان:إعلان ادارة:إدارة اجازة:إجازة اضافة:إضافة انتاج:إنتاج اجراء:إجراء اجراءات:إجراءات اعداد:إعداد ارسال:إرسال امكانية:إمكانية انشاء:إنشاء اسلام:إسلام إسم:اسم إبن:ابن إستمارة:استمارة إمتحان:امتحان إجتماع:اجتماع إستلام:استلام إختبار:اختبار إنتظار:انتظار لاكن:لكن لاكنه:لكنه هاذا:هذا هاذه:هذه ذالك:ذلك كذالك:كذلك هاؤلاء:هؤلاء مسئول:مسؤول مسئولية:مسؤولية شئون:شؤون مدرسه:مدرسة شركه:شركة جامعه:جامعة كليه:كلية مكتبه:مكتبة طباعه:طباعة رساله:رسالة خدمه:خدمة سنه:سنة مده:مدة غايه:غاية اللتى:التي التى:التي الذى:الذي فى:في متى:متى حتي:حتى علي:على الي:إلى مستشفي:مستشفى الأتي:الآتي الاتي:الآتي teh:the adn:and taht:that thier:their recieve:receive recieved:received adress:address seperate:separate definately:definitely occured:occurred untill:until wich:which dont:don't cant:can't wont:won't doesnt:doesn't didnt:didn't isnt:isn't im:I'm i:I becuase:because beacuse:because freind:friend beleive:believe acheive:achieve accross:across agressive:aggressive apparant:apparent begining:beginning calender:calendar collegue:colleague comming:coming commitee:committee concious:conscious enviroment:environment existance:existence familar:familiar finaly:finally foriegn:foreign goverment:government gaurd:guard happend:happened immediatly:immediately independant:independent knowlege:knowledge libary:library neccessary:necessary noticable:noticeable occassion:occasion posession:possession prefered:preferred publically:publicly reccomend:recommend refered:referred religous:religious remeber:remember responsability:responsibility succesful:successful tommorow:tomorrow truely:truly wierd:weird writting:writing youre:you're alot:a\u00a0lot".split(' ').map(x=>x.split(':')).filter(([a,b])=>a!=b));
- 
+/* «ان/اي/علي» ممكن تبقى صح، فبتظهر في الفحص بس */
 const SOFT=['ان','اي','علي','انشاء','im','wont','cant'];
 const dict=()=>({...BASE,...get('bac-warraq-dict',{})});let auto=get('bac-warraq-auto2',true);
 const look=(w,d)=>{if(Object.hasOwn(d,w))return d[w];const m=w.match(/^([وف])(.{2,})$/);if(m&&Object.hasOwn(d,m[2])&&!SOFT.includes(m[2]))return m[1]+d[m[2]]};
@@ -29,7 +29,7 @@ const correct=e=>{if(!auto||!editable(e))return;const s=getSelection(),n=s.ancho
 box.addEventListener('input',e=>{if(/^insert(Text|CompositionText)$/.test(e.inputType)&&/[\s،؛؟.,!?:]$/.test(e.data||''))correct(e.target)});
 box.addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.shiftKey)correct(e.target)},true);
 const mistakes=()=>{const p=box.querySelector('.mq-pg'),d=dict(),out=[];if(!p)return out;const it=document.createTreeWalker(p,4);let t;while(t=it.nextNode())for(const m of t.data.matchAll(/[\p{L}\p{M}']+/gu))if(look(m[0],d))out.push({t,i:m.index,w:m[0],f:look(m[0],d)});return out};
- 
+/* المركز */
 let P;const shut=()=>{P?.remove();P=null};
 const open=title=>{shut();P=el('div',{id:'mqh-p',dir:T('rtl','ltr')},box);btn('×',shut,P);el('h3',{textContent:title},P);return P};
 const btn=(t,f,to)=>{const b=el('button',{textContent:t,onclick:f},to);b.onmousedown=e=>e.preventDefault();return b};

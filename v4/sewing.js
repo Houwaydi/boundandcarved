@@ -1,7 +1,7 @@
- 
+/* مكتبة الخياطة والتجليد (الخطوة 5). بتشتغل فوق لوحة «مكتبة الخياطة» الموجودة. */
 (()=>{
 const $=id=>document.getElementById(id);
- 
+// g: s=خياطة، a=تجميع جسم الكتاب، c=تركيب الغلاف | h: توزيع الثقوب | d: الرسم
 const M=[
 {g:'s',ar:'كتيب 3 ثقوب',en:'Pamphlet, 3 holes',q:'3 hole pamphlet stitch',lv:'سهل جدا',use:'ملزمة واحدة، لحد حوالي 40 صفحة.',h:'even',n:3,fix:1,d:'one',path:[1,0,2,1],first:'out',tl:'p',
  st:['طبّق الملزمة، وعلّم 3 ثقوب على خط الطي واخرمهم.','ابدأ من جوه من ثقب النص واطلع بره.','من بره روح للثقب الأول وادخل.','من جوه عدّي ثقب النص لحد الثقب التالت واطلع.','من بره ارجع لثقب النص وادخل. خلي طرف على كل ناحية من الخيط الطويل، واعقد عقدة مربعة فوقه.'],
@@ -63,7 +63,7 @@ const M=[
 ];
 const GN={s:'الخياطة',a:'تجميع جسم الكتاب',c:'تركيب الغلاف'};
 
- 
+/* توزيع الثقوب بالمم من الرأس */
 function holes(m,H,n,e,gap){
  if(!m.h)return[];
  if(m.h=='even')return[...Array(n)].map((_,i)=>n<2?H/2:e+i*(H-2*e)/(n-1));
@@ -75,13 +75,13 @@ function params(){
  const bad=!(H>=40&&H<=290)?'طول الكعب من 40 لـ290 مم.':!(e>=2&&2*e<H)?'بُعد أول ثقب مش مناسب لطول الكعب.':ys.some((y,i)=>i&&y-ys[i-1]<3)?'الثقوب قريبة جدا من بعض: قلل العدد أو المسافة.':'';
  return{m,H,n,e,gap,ys,bad}}
 
- 
+/* الرسومات: الرأس على الشمال والديل على اليمين */
 const L=(x1,y1,x2,y2,x='')=>`<path d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="currentColor" ${x}/>`;
 const C=(x,y,r=3)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor"/>`;
 const T=(x,y,t,a='middle',s=10)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="${a}" fill="currentColor" direction="rtl">${t}</text>`;
 const TH='style="stroke:var(--thread)" stroke-width="2"';
 const R=(x,y,w,h,x2='fill="none"')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" stroke="currentColor" ${x2}/>`;
- 
+/* سهم في نص كل حركة، ورقم الترتيب في دايرة */
 const A=(x1,y1,x2,y2,dash)=>{const a=Math.atan2(y2-y1,x2-x1),mx=(x1+x2)/2,my=(y1+y2)/2,P=d=>`${mx-6*Math.cos(a+d)} ${my-6*Math.sin(a+d)}`;return L(x1,y1,x2,y2,TH+(dash?' stroke-dasharray="5 3"':''))+`<path d="M${P(.5)}L${mx} ${my}L${P(-.5)}" fill="none" stroke="currentColor" stroke-width="1.5"/>`};
 const N=(x,y,n)=>`<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="currentColor" stroke-width=".8"/>`+T(x,y+3,n,'middle',8);
 function draw(p){
@@ -146,7 +146,7 @@ function draw(p){
 async function template(){
  const p=params(),{m,H,ys}=p;if(p.bad)return alert(msg(p.bad));
  const{PDFDocument,rgb,StandardFonts}=PDFLib,d=await PDFDocument.create(),pg=d.addPage([595.28,841.89]),f=await d.embedFont(StandardFonts.Helvetica),k=72/25.4,top=(297+H)/2;
- const stab=m.d=='stab',ex=105,hx=stab?ex-12:ex;  
+ const stab=m.d=='stab',ex=105,hx=stab?ex-12:ex; // ياباني: حرف الكعب عند ex والثقوب 12 مم لجوه
  const ln=(x1,y1,x2,y2,t=.3)=>pg.drawLine({start:{x:x1*k,y:y1*k},end:{x:x2*k,y:y2*k},thickness:t,color:rgb(0,0,0)});
  const dot=(x,y,r=.6)=>{pg.drawCircle({x:x*k,y:(top-y)*k,size:r*k,color:rgb(0,0,0)});ln(x-4,top-y,x+4,top-y)};
  ln(ex,top,ex,top-H,.6);ln(ex-15,top,ex+15,top);ln(ex-15,top-H,ex+15,top-H);
@@ -164,7 +164,7 @@ function show(){
  $('sn').disabled=!!m.fix;$('sfields').hidden=!m.h||m.d=='staple';$('sgapl').hidden=m.h!='pairs';$('ssigl').hidden=!fold||m.tl=='p';$('stpl').hidden=$('sfields').hidden;
  const len=m.g!='s'||m.d=='staple'?'':m.d=='stab'?`${3*p.H/10}–${4*p.H/10} `+w('سم (ويزيد مع سمك الرزمة والزخرفة)'):m.tl=='p'?`${3*p.H/10} `+w('سم تقريبا'):`${p.H*(S+1)/10} `+w('سم تقريبا');
  const tool=m.tool?w(m.tool):w(m.nd||'إبرة تجليد')+w('، خيط كتان مشمّع، مخراز، ضلف طي، مسطرة، مشابك، قالب الثقوب.');
-  
+ /* #si متكرر مع خانة صورة الكعب في استوديو الغلاف، فبندوّر جوه لوحة الخياطة */
  svg.closest('dialog').querySelector('p#si').innerHTML=`<b><span class="sar">${m.ar} — </span><bdi>${m.en}</bdi></b><br>${w('المرحلة: ')}${w(GN[m.g])} · ${w('الصعوبة: ')}${w(m.lv)}<br>${w(m.use)}<br>${w('كلمة البحث: ')}<bdi>${m.q}</bdi>`;
  let dist='';
  if(m.h){if(p.bad)dist=p.bad;else dist=`${w('عدد الثقوب: ')}${ys.length}${w('. من الرأس (مم): ')}<bdi dir="ltr">${ys.map(y=>+y.toFixed(1)).join(' · ')}</bdi><br>${w('المسافات بينها (مم): ')}<bdi dir="ltr">${ys.slice(1).map((y,i)=>+(y-ys[i]).toFixed(1)).join(' · ')}</bdi>`+(m.d=='stab'?'<br>'+w('الثقوب على بعد 12 مم من حرف الكعب.'):'')}
@@ -172,10 +172,10 @@ function show(){
  $('sv').setAttribute('viewBox',`0 0 320 ${g?g.h:10}`);$('sv').innerHTML=g?g.svg:'';$('scap').textContent=g?g.cap:'';
  $('swd').innerHTML=`<p>${dist}</p><p><b>الأدوات:</b> ${tool}${len?`<br><b>طول الخيط:</b> ${len}`:''}</p><b>الخطوات</b><ol>${m.st.map(x=>`<li>${x}</li>`).join('')}</ol><b>عيوب وأخطاء</b><ul>${m.er.map(x=>`<li>${x}</li>`).join('')}</ul>`}
 
- 
+/* كل جزء ثابت في عنصر لوحده علشان الترجمة (i18n.js) تلاقيه */
 const w=t=>`<span>${t}</span>`,msg=t=>document.documentElement.lang=='en'&&window.BAC_EN?.[t.trim()]?window.BAC_EN[t.trim()]+(t.endsWith(' ')?' ':''):t;
 const svg=$('sv'),old=$('sm');if(!svg||!old)return;
-const sel=old.cloneNode(false);old.replaceWith(sel);  
+const sel=old.cloneNode(false);old.replaceWith(sel); // نسخة من غير المستمعين القدام
 for(const[g,name]of Object.entries(GN)){const og=document.createElement('optgroup');og.label=name;M.forEach((m,i)=>{if(m.g==g)og.append(new Option(`${m.ar} | ${m.en}`,i))});sel.append(og)}
 const box=$('sh').closest('label').parentNode,f=document.createElement('div');f.id='sfields';
 const field=(id,text,val)=>{const l=document.createElement('label');l.id=id+'l';l.innerHTML=`${text} <input id="${id}" type="number" value="${val}" style="width:80px">`;return l};

@@ -1,6 +1,6 @@
- 
+/* ركن الطابعة: كله جوه البرنامج من غير أي روابط. السنين تقريبية والهوامش معتادة للعيلة */
 (function run(n){if(!window.pc){if(n<400)setTimeout(run,25,n+1);return}
- 
+// عيلة: [الشركة,النوع,التقنية(l ليزر،i حبر،c تصوير،m نقطي،w عريض،t حراري),هامش مم,التاريخ والفايدة,موديلات «اسم:سنة:رموز» (d وشين تلقائي، 3 لحد A3، m طابعة+سكانر، c ألوان، b من غير هوامش على ورق الصور)]
 const F=[
 ['HP','ليزر منزلي ومكاتب صغيرة','l',4,'سلسلة LaserJet بدأت سنة 1984. الفئة الصغيرة منها رخيصة ومنتشرة للمذكرات والورق الأبيض والأسود.','LaserJet 1010:2003,LaserJet 1018:2006,LaserJet 1020:2005,LaserJet P1005:2007,LaserJet P1102:2010,LaserJet Pro M12a:2016,LaserJet Pro M15a:2018,Laser 107a:2019,LaserJet M111a:2020'],
 ['HP','ليزر شغل تقيل','l',4,'فئة المكاتب: درج أكبر وسرعة أعلى، تنفع لمكتبة بتطبع ملازم.','LaserJet P2015:2006,LaserJet P2035:2008,LaserJet P2055dn:2008:d,LaserJet Pro M402dn:2015:d,LaserJet Pro M404dn:2019:d'],
@@ -39,7 +39,7 @@ $('#pcx-s').onclick=()=>{try{localStorage.setItem('bac-pr-'+p.n,JSON.stringify({
 $('#pcx-t').onclick=test}
 async function test(){const doc=await PDFLib.PDFDocument.create();
 for(const n of[1,2]){const c=document.createElement('canvas'),S=8;c.width=210*S;c.height=297*S;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';x.textAlign='center';x.direction='rtl';x.font='80px sans-serif';x.fillText('وش '+n+' — أعلى الورقة ↑',c.width/2,60*S);x.font='42px sans-serif';x.fillText('الهامش = أول رقم ظاهر كامل من كل حرف',c.width/2,80*S);
- 
+// مساطر من الأربع حروف: كل خط عند رقمه بالمم
 for(let i=1;i<=15;i++){const d=i*S;x.font='18px sans-serif';for(const [px,py,w,h] of[[(40+i*8)*S,d,6*S,2],[(40+i*8)*S,c.height-d,6*S,2],[d,(60+i*11)*S,2,7*S],[c.width-d,(60+i*11)*S,2,7*S]]){x.fillRect(px,py,w,h);x.fillText(i,px+(w>2?w/2:(px<c.width/2?20:-20)),py+(w>2?(py<c.height/2?22:-8):h/2))}}
 const img=await doc.embedPng(c.toDataURL());doc.addPage([595.28,841.89]).drawImage(img,{x:0,y:0,width:595.28,height:841.89})}
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await doc.save()],{type:'application/pdf'}));a.download='printer-test.pdf';a.click()}

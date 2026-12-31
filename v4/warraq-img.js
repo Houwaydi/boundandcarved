@@ -1,4 +1,4 @@
- 
+/* ورّاق: تنزيل الصفحات والشرايح والجدول صور */
 (function run(n){const box=document.getElementById('mq'),nav=box?.querySelector('nav');if(!nav||!window.mqDocs){if(n<400)setTimeout(run,50,n+1);return}
 const el=(t,p={},to)=>{const e=Object.assign(document.createElement(t),p);to&&to.append(e);return e};
 const T=(a,e)=>document.documentElement.lang=='en'?e:a,seen=e=>e&&e.getClientRects().length,wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -6,7 +6,7 @@ const data=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);
 async function fonts(used){let out='';for(const s of document.styleSheets){let rules;try{rules=s.cssRules}catch{continue}
  for(const r of rules){if(!(r instanceof CSSFontFaceRule))continue;if(!used.has(r.style.fontFamily.replace(/["']/g,'')))continue;let css=r.cssText;
   for(const m of[...css.matchAll(/url\("?([^")]+)"?\)/g)]){if(m[1].startsWith('data:'))continue;const b=await(await fetch(new URL(m[1],s.href||location.href))).blob();css=css.replace(m[1],await data(b))}out+=css}}return out}
- 
+/* نسخة من العنصر بتنسيقه كله */
 async function shot(src,clean){const used=new Set(),c=src.cloneNode(true),a=[src,...src.querySelectorAll('*')],b=[c,...c.querySelectorAll('*')];
  a.forEach((e,i)=>{const cs=getComputedStyle(e);let s='';for(const k of cs)s+=`${k}:${cs.getPropertyValue(k)};`;b[i].setAttribute('style',s);cs.fontFamily.split(',').forEach(f=>used.add(f.trim().replace(/["']/g,'')));
   if(/^(INPUT|TEXTAREA)$/.test(e.tagName)){b[i].setAttribute('value',e.value);b[i].textContent=e.value}});

@@ -1,4 +1,4 @@
- 
+/* ورّاق: لغة واحدة في المرة، تلميحات باختصاراتها، ورسميات */
 (function run(n){const box=document.getElementById('mq');if(!box||!box.querySelector('#mqs')){if(n<400)setTimeout(run,25,n+1);return}
 const en=()=>document.documentElement.lang=='en',el=(t,p,to)=>{const e=Object.assign(document.createElement(t),p);to&&to.append(e);return e};
 const R={'طلب إجازة|Leave request':['<p>التاريخ: ____</p><p>السيد الأستاذ/ مدير ____</p><p>تحية طيبة وبعد،</p><p>أرجو الموافقة على منحي إجازة لمدة ____ أيام تبدأ من ____ وتنتهي في ____، وذلك بسبب ____.</p><p>وتفضلوا بقبول فائق الاحترام.</p><p>الاسم: ____ — التوقيع: ____</p>','<p>Date: ____</p><p>Dear ____,</p><p>I request ____ days of leave from ____ to ____ because of ____.</p><p>Yours sincerely,</p><p>Name: ____ — Signature: ____</p>'],

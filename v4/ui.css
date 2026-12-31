@@ -19,11 +19,11 @@ main:not(#cover)>section{background:#091113!important}
 
 .im4 label{display:inline-block!important;width:auto!important;margin-inline-end:12px}.im4 select{width:auto!important;max-width:100%}.im4 input[type=number]{width:64px!important}
 
-
+/* إنجليزي: من غير تكرار الاسم العربي، ونصوص رسومات الخياطة من الشمال */
 html[lang=en] .sar{display:none}
 html[lang=en] #sv text{direction:ltr}
 
-
+/* سلاسة الحركة: ظهور وانتقال هادي من غير تغيير في الشكل. بيتلغى لو الجهاز طالب تقليل الحركة */
 @media (prefers-reduced-motion:no-preference){
  button,select,input,textarea{transition:background-color .15s,color .15s,border-color .15s,opacity .15s}
  dialog[open],#h4,#hits,#launch,main:not(#cover),#cover{animation:bac-in .18s ease-out}
@@ -32,7 +32,7 @@ html[lang=en] #sv text{direction:ltr}
 }
 @keyframes bac-in{from{opacity:0}}
 
-
+/* قايمة الأدوات اللي فوق: تنزل على سطرين بدل ما آخرها يتقص */
 @media(min-width:761px){
  body{padding-top:var(--bac-top,56px)!important}
  #tb{height:auto;min-height:56px}
@@ -42,17 +42,20 @@ html[lang=en] #sv text{direction:ltr}
  #hits{top:calc(var(--bac-top,56px) - 4px)}
  body .bx-head{top:var(--bac-top,56px)}
 }
-
+/* الموبايل: القايمة بتتسحب بالعرض، والحرف المتدرّج بيبيّن إن فيه تاني */
 @media(max-width:760px){#tb #ctx.bac-more{-webkit-mask-image:linear-gradient(to var(--bac-end,left),#000 80%,#0003);mask-image:linear-gradient(to var(--bac-end,left),#000 80%,#0003)}}
 @media(min-width:761px) and (max-width:1100px){#tb #cmd{width:150px}}
-
+/* 15ج: شريط الأقسام على الموبايل بيتسحب بالعرض بدل ما الأسامي تركب على بعض أو تتقص */
 @media(max-width:760px){
 #rail{overflow-x:auto;overflow-y:hidden;justify-content:flex-start;scrollbar-width:none}
 #rail::-webkit-scrollbar{display:none}
 #rail button{flex:1 0 auto;min-width:56px;padding:0 6px;white-space:nowrap}
 }
 
-
+/* الوضع الفاتح: تباين أوضح */
 :root[data-t=l]{--mut:#34484d;--ink:#0d1c20;--thread:#6e5014;--line:#b9b09a;color-scheme:light}
 :root[data-t=l] .pshelp,:root[data-t=l] .cp,:root[data-t=l] #vm button,:root[data-t=l] select option{background:#fffdf7!important;color:#0d1c20!important}
 :root[data-t=l] .ed .psmain{background:#e4dfd2}:root[data-t=l] #pe-stage{background:#e4dfd2}:root[data-t=l] input,:root[data-t=l] select,:root[data-t=l] textarea{background:#fff;color:#0d1c20;border-color:#b9b09a}
+
+/* mixed Arabic/English text */
+label,p,li,h1,h2,h3,h4,small,summary,figcaption,td,th{unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere}

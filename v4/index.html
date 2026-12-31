@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BoundAndCarved — تجهيز الكتب للطباعة والتجليد</title><style>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BoundAndCarved — تجهيز الكتب للطباعة والتجليد · 4.1 Beta</title><style>
 :root{--bg:#eef0ea;--card:#fff;--ink:#1c2422;--cloth:#1f4d45;--thread:#b3402f;--line:#c9cfc4}
 @media(prefers-color-scheme:dark){:root{--bg:#141b19;--card:#1e2825;--ink:#e8ece6;--cloth:#3c8273;--line:#36443f;color-scheme:dark}}
 *{box-sizing:border-box}body{margin:0;font:15px/1.6 "Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
@@ -164,12 +164,18 @@ function info(){
  $('info').textContent=n?`${n} صفحة، حوالي ${sh} ورقة`+($('mode').value=='sig'?`، ${Math.ceil(n/(4*Math.max(1,+$('sheets').value)))} ملزمة`:''):'';
  $('spine').textContent=n?`عرض الكعب التقريبي: ${(sh*(+$('th').value)*(one?1:2)).toFixed(1)} مم`:'';
 }
+async function embedAll(doc,pgs,crop){
+ const all=[...new Set(pgs)].filter(p=>p.node.Contents()),m=new Map();if(!all.length)return m;
+ const box=p=>{const b=p.getCropBox();return{left:b.x,bottom:b.y,right:b.x+b.width,top:b.y+b.height}};
+ const em=await doc.embedPages(all,crop?all.map(box):[]);all.forEach((p,i)=>m.set(p,em[i]));return m}
 async function sheetPdf(list,back,raw,ws={pages,srcs}){
  const doc=await PDFDocument.create(),font=await doc.embedFont(PDFLib.StandardFonts.Helvetica),one=raw||$('mode').value=='one',cache=new Map();
  let [w,h]=window.SZ||($('size').value=='c'?[+$('cw').value,+$('ch').value]:$('size').value.split(',').map(Number));
  if(!one&&!window.SZ)[w,h]=[Math.max(w,h),Math.min(w,h)];w*=MM;h*=MM;
  const m=raw?0:$('mar').value*MM,gut=raw?0:$('gut').value*MM,half=one?w:w/2;
- for(const [num,side] of list){
+ {const by=new Map();for(const [,side] of list)for(const n of side){const p=ws.pages[n];if(!p||p.s<0)continue;(by.get(p.s)||by.set(p.s,[]).get(p.s)).push(ws.srcs[p.s].lib.getPage(p.i))}
+  for(const g of by.values())for(const [k,e] of await embedAll(doc,g,true))cache.set(k,e)}
+ let done=0;for(const [num,side] of list){if(++done%20==0)await new Promise(r=>setTimeout(r));
   if(raw){const p=ws.pages[side[0]];if(p.s<0){w=595;h=842}else{const q=ws.srcs[p.s].lib.getPage(p.i),c=q.getCropBox(),tr=norm(p.base+p.rot)%180;w=tr?c.height:c.width;h=tr?c.width:c.height}}
   const out=doc.addPage([w,raw?h:h]),hw=raw?w:half;
   for(const [slot,n] of side.entries()){
@@ -205,9 +211,9 @@ function place(w,h){const v=$('paper').value;let [W,H]=v=='c'?[+$('mw').value,+$
  const m=Math.max(0,+$('pm').value||0),mode=$('scale').value,k=mode=='fit'?Math.max(.01,Math.min((W-2*m)/w,(H-2*m)/h)):mode=='custom'?Math.max(.1,(+$('sc').value||100)/100):1;
  return{W,H,k,x:(W-w*k)/2,y:(H-h*k)/2,m,same:!v&&k==1,cut:Math.min((W-w*k)/2,(H-h*k)/2)+(+$('mar').value||0)*k<m-.05}}
 async function onPaper(src){const a=src.getPage(0).getSize();if(place(a.width/MM,a.height/MM).same)return src;
- const bytes=await src.save(),from=await PDFDocument.load(bytes),doc=await PDFDocument.create();
+ const bytes=await src.save(),from=await PDFDocument.load(bytes),doc=await PDFDocument.create(),got=await embedAll(doc,from.getPages());
  for(const p of from.getPages()){const {width,height}=p.getSize(),q=place(width/MM,height/MM),out=doc.addPage([q.W*MM,q.H*MM]),x=q.x*MM,y=q.y*MM,w=width*q.k,h=height*q.k;
-  if(p.node.Contents())out.drawPage(await doc.embedPage(p),{x,y,width:w,height:h});
+  if(p.node.Contents())out.drawPage(got.get(p),{x,y,width:w,height:h});
   if($('marks').checked&&$('paper').value&&q.x>=4&&q.y>=4)for(const [cx,dx] of[[x,-1],[x+w,1]])for(const [cy,dy] of[[y,-1],[y+h,1]]){out.drawLine({start:{x:cx+dx*MM,y:cy},end:{x:cx+dx*4*MM,y:cy},thickness:.3});out.drawLine({start:{x:cx,y:cy+dy*MM},end:{x:cx,y:cy+dy*4*MM},thickness:.3})}
   out.setRotation(p.getRotation())}
  return doc}
@@ -683,7 +689,7 @@ const lay=()=>{const k=+$('tiny').value,[a,b]=($('size').value=='c'?[+$('cw').va
 const padded=async f=>{const keepP=pages;held||=keepP;const n=2*Math.max(0,$('fly').value|0),blank=()=>({s:-1,i:0,base:0,rot:0,masks:[]});pages=[...Array(n)].map(blank).concat(keepP,[...Array(n)].map(blank));try{return await f()}finally{pages=keepP;held=null}};
 async function compose(list,isBack){const {W,H,fx,fy}=lay(),k=fx*fy,cw=W/fx,ch=H/fy;
  window.SZ=[cw,ch];const flip=$('flip').checked;$('flip').checked=false;let bytes;try{bytes=await sheetPdf(list)}finally{window.SZ=null;$('flip').checked=flip}
- const doc=await PDFDocument.create(),src=await PDFDocument.load(bytes),em=[];for(const p of src.getPages())em.push(p.node.Contents()?await doc.embedPage(p):null);
+ const doc=await PDFDocument.create(),src=await PDFDocument.load(bytes),got=await embedAll(doc,src.getPages()),em=src.getPages().map(p=>got.get(p)||null);
  for(let leaf=0;leaf<list.length/2;leaf+=k)for(const side of[0,1]){const out=doc.addPage([W*MM,H*MM]);
   for(let c=0;c<k;c++){const e=em[(leaf+c)*2+side];if(!e)continue;const col=side?fx-1-c%fx:c%fx,row=Math.floor(c/fx);out.drawPage(e,{x:col*cw*MM,y:(H-(row+1)*ch)*MM,width:cw*MM,height:ch*MM})}
   if($('marks').checked)for(let i=1;i<fx;i++)for(const y of[0,H-4])out.drawLine({start:{x:i*cw*MM,y:y*MM},end:{x:i*cw*MM,y:(y+4)*MM},thickness:.4});

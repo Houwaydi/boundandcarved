@@ -1,12 +1,12 @@
-
-
+/* حماية الملفات الموحدة لكل الأقسام (AES-256-GCM + PBKDF2). البرنامج بيولّد المفتاح وما بيعرضوش، وبينزل في ملف تكست.
+   أي قسم جديد: await BACLock.save(بيانات,'الاسم.امتداد')  و  await BACLock.open(ملف) → Uint8Array أو null */
 (()=>{
 const MAGIC='PIXENC1\n',ITER=600000,enc=new TextEncoder(),dec=new TextDecoder();
 const T=(a,e)=>document.documentElement.lang=='en'?e:a;
 const el=(t,p={},to)=>{const x=Object.assign(document.createElement(t),p);to&&to.append(x);return x};
 const locked=b=>dec.decode(b.subarray(0,8))==MAGIC;
 const derive=async(pw,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:ITER,hash:'SHA-256'},await crypto.subtle.importKey('raw',enc.encode(pw.normalize('NFC')),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
- 
+/* 64 رمز، فكل بايت بيدي 6 بت بالتساوي: 43 رمز = 258 بت */
 const genKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(43)),n=>'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'[n&63]).join('');
 async function encrypt(data,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),head=new Uint8Array([...enc.encode(MAGIC),...salt,...iv]);
  return new Blob([head,await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:head},await derive(pw,salt),data)])}

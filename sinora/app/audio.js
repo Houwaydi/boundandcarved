@@ -1,11 +1,11 @@
- 
+/* SINORA — محرك الصوت: نفس السلسلة للمعاينة وللتصدير */
 (()=>{
 const{U,L,toast,clamp}=S;
 const BANDS=[31,62,125,250,500,1000,2000,4000,8000,16000];
 const db=x=>Math.pow(10,x/20);
 const buffers=new Map(),processed=new Map(),BIG=30*60;
 let decoder;
- 
+/* فك الملف مرة واحدة. الملفات الطويلة جدا بتتشغل من العنصر مباشرة */
 function raw(m){if(!m?.url||m.type=='image')return Promise.resolve(null);if(!buffers.has(m.id))buffers.set(m.id,(async()=>{if(m.dur>BIG||m.size>5e8)return null;
   decoder||=new OfflineAudioContext(2,1,48000);return await decoder.decodeAudioData(await(await fetch(m.url)).arrayBuffer())})().catch(()=>null));return buffers.get(m.id)}
 const make=(n,len,sr)=>new AudioBuffer({numberOfChannels:n,length:len,sampleRate:sr});
@@ -13,7 +13,7 @@ function reversed(b){const o=make(b.numberOfChannels,b.length,b.sampleRate);for(
 function fft(re,im,inv){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
  for(let l=2;l<=n;l<<=1){const a=(inv?2:-2)*Math.PI/l,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=l){let cr=1,ci=0;for(let k=0;k<l/2;k++){const x=i+k,y=x+l/2,tr=re[y]*cr-im[y]*ci,ti=re[y]*ci+im[y]*cr;re[y]=re[x]-tr;im[y]=im[x]-ti;re[x]+=tr;im[x]+=ti;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}
  if(inv)for(let i=0;i<n;i++){re[i]/=n;im[i]/=n}}
- 
+/* تنضيف الوش: بصمة الضوضاء من أهدى أجزاء التسجيل، وبعدين طرحها من الطيف */
 async function denoise(b,amount){const N=2048,H=512,win=Float32Array.from({length:N},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/N)),o=make(b.numberOfChannels,b.length,b.sampleRate);
  for(let ch=0;ch<b.numberOfChannels;ch++){const x=b.getChannelData(ch),y=o.getChannelData(ch),frames=Math.max(1,Math.ceil((x.length-N)/H)+1);
   const energy=[];for(let f=0;f<frames;f++){let e=0;for(let i=0;i<N;i+=8){const v=x[f*H+i]||0;e+=v*v}energy.push([e,f])}
@@ -27,7 +27,7 @@ async function denoise(b,amount){const N=2048,H=512,win=Float32Array.from({lengt
 async function bufferFor(c){const m=S.media(c.m);const b=await raw(m);if(!b||(!c.rev&&!c.denoise))return b;const key=c.m+'|'+(c.rev?1:0)+'|'+c.denoise;
  if(!processed.has(key))processed.set(key,(async()=>{let x=b;if(c.denoise)x=await denoise(x,c.denoise);if(c.rev)x=reversed(x);return x})());return processed.get(key)}
 
- 
+/* ---- سلسلة الماستر ---- */
 const irs=new WeakMap();
 function impulse(ctx,sec){const n=Math.round(ctx.sampleRate*sec),b=ctx.createBuffer(2,n,ctx.sampleRate);let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/1073741823.5-1;
  for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=rnd()*Math.pow(1-i/n,3)}return b}
@@ -42,7 +42,7 @@ function setMaster(ctx,n,M){n.hum1.type=n.hum2.type=M.hum?'notch':'allpass';n.hu
 const audible=t=>!t.mute&&(!S.P.tracks.some(x=>x.solo)||t.solo);
 function strip(ctx,t,dest){const n={in:ctx.createGain(),pan:ctx.createStereoPanner(),vol:ctx.createGain()};chain(n.in,n.pan,n.vol,dest);setStrip(n,t);return n}
 function setStrip(n,t){n.pan.pan.value=t.pan;n.vol.gain.value=audible(t)?t.vol:0}
- 
+/* مؤثرات المقطع + غلاف الصوت (دخول وخروج) */
 function clipChain(ctx,c,dest,when,off){const x=c.fx,env=ctx.createGain(),nodes=[];
  if(x.hp)nodes.push(F(ctx,'highpass',x.hp));if(x.lp&&x.lp<20000)nodes.push(F(ctx,'lowpass',x.lp));
  for(const[k,type,f]of[['bass','lowshelf',150],['mid','peaking',1500],['treble','highshelf',5000]])if(x[k]){const n=F(ctx,type,f);n.gain.value=x[k];nodes.push(n)}
@@ -57,7 +57,7 @@ function voice(ctx,buf,c,dest,start,from){if(c.at+c.dur<=from)return null;const 
  const pos=c.rev?buf.duration-(c.in+c.dur*c.speed)+off*c.speed:c.in+off*c.speed;
  src.connect(clipChain(ctx,c,dest,when,off));src.start(when,Math.max(0,pos),Math.max(.001,(c.dur-off)*c.speed));return src}
 
- 
+/* ---- التشغيل المباشر ---- */
 let ac,bus,meterL,meterR,spectrum,strips=new Map(),live=[],t0=0,from0=0,gen=0;
 function ensure(){if(ac)return ac;ac=new AudioContext();const out=ac.createGain();bus=masterBus(ac,out);const mon=ac.createGain();out.connect(mon);mon.connect(ac.destination);S.audio.mon=mon;
  spectrum=ac.createAnalyser();spectrum.fftSize=4096;spectrum.smoothingTimeConstant=.75;out.connect(spectrum);
@@ -66,7 +66,7 @@ function ensure(){if(ac)return ac;ac=new AudioContext();const out=ac.createGain(
 function stripFor(t){let s=strips.get(t.id);if(!s){s=strip(ac,t,bus.in);s.an=ac.createAnalyser();s.an.fftSize=512;s.vol.connect(s.an);strips.set(t.id,s)}return s}
 function refresh(){if(!ac)return;setMaster(ac,bus,S.P.master);for(const t of S.P.tracks)setStrip(stripFor(t),t);if(U.playing)schedule(S.audio.clock())}
 function stopVoices(){gen++;for(const v of live){try{v.stop()}catch{}}live=[]}
- 
+/* لو حصل تعديل أثناء التشغيل بنعيد جدولة المقاطع بس */
 let sig='';
 function schedule(from){const s=JSON.stringify(S.P.tracks.filter(t=>t.type).map(t=>t.clips.map(c=>[c.id,c.at,c.in,c.dur,c.speed,c.gain,c.fi,c.fo,c.muted,c.rev,c.denoise,c.pan,c.fx,S.media(c.m)?.url])));
  if(s==sig&&live.length)return;sig=s;stopVoices();const my=gen,start=ac.currentTime+.03;
@@ -78,20 +78,20 @@ function elementVoice(m,c,dest,my){const el=new Audio(m.url);el.preservesPitch=f
  const a=setTimeout(go,Math.max(0,(c.at-S.audio.clock())*1000)),b=setTimeout(()=>el.pause(),Math.max(0,(c.at+c.dur-S.audio.clock())*1000));
  live.push({stop(){clearTimeout(a);clearTimeout(b);el.pause();src.disconnect()}})}
 async function start(from){ensure();await ac.resume();
-  
+ /* فك الملفات المطلوبة قبل ما الساعة تبدأ */
  await Promise.all(S.P.tracks.flatMap(t=>t.clips).filter(c=>c.type=='media'&&c.at+c.dur>from).map(bufferFor));
  from0=from;t0=ac.currentTime+.04;sig='';U.playing=true;refresh()}
 function stop(){stopVoices();sig=''}
 function reset(){stop();buffers.clear();processed.clear();strips.forEach(s=>s.vol.disconnect());strips.clear();refresh()}
 
- 
+/* ---- المزج خارج الوقت الحقيقي ---- */
 async function mixdown(from,to){const P=S.P,sr=P.set.sr,tail=P.master.rev?P.master.room:0;
  const ctx=new OfflineAudioContext(P.set.ch,Math.max(1,Math.ceil((to-from+tail)*sr)),sr),out=ctx.createGain(),n=masterBus(ctx,ctx.destination);setMaster(ctx,n,P.master);const missing=new Set();
  for(const t of P.tracks){if(!audible(t))continue;const s=strip(ctx,t,n.in);
   for(const c of t.clips){if(c.type!='media'||c.muted||c.at>=to||c.at+c.dur<=from)continue;const m=S.media(c.m);if(m?.type=='image')continue;const b=await bufferFor(c);if(!b){missing.add(m?.name);continue}
    const cut=Math.min(c.dur,to-c.at);voice(ctx,b,cut<c.dur?{...c,dur:cut,fo:Math.max(0,c.fo-(c.dur-cut)),in:c.rev?c.in+(c.dur-cut)*c.speed:c.in}:c,s.in,0,from)}}
  return{buf:await ctx.startRendering(),missing:[...missing]}}
- 
+/* قياس الجهارة LUFS حسب فكرة BS.1770 (ترشيح K وبوابتين) */
 async function loudness(buf){const ctx=new OfflineAudioContext(buf.numberOfChannels,buf.length,buf.sampleRate),s=ctx.createBufferSource(),hs=F(ctx,'highshelf',1500),hp=F(ctx,'highpass',38,.5);hs.gain.value=4;s.buffer=buf;chain(s,hs,hp,ctx.destination);s.start();
  const k=await ctx.startRendering(),ch=[...Array(k.numberOfChannels)].map((_,i)=>k.getChannelData(i)),win=Math.round(.4*buf.sampleRate),hop=win>>2,z=[];
  for(let i=0;i+win<=k.length||(!z.length&&i<k.length);i+=hop){let e=0;const end=Math.min(k.length,i+win);for(const d of ch){let a=0;for(let j=i;j<end;j++)a+=d[j]*d[j];e+=a/(end-i)}z.push(e)}
@@ -109,7 +109,7 @@ async function exportWav({range,normalize,bits}){const to=range?U.out:S.total(),
  S.download(wav(buf,bits),S.fname()+'.wav');
  toast((isFinite(lufs)?L('اتصدّر WAV: ','WAV exported: ')+lufs.toFixed(1)+' LUFS · '+peak.toFixed(1)+' dB':L('اتصدّر، بس الملف صامت.','Exported, but it is silent.'))+(missing.length?L(' — من غير: ',' — missing: ')+missing.join('، '):''))}
 
- 
+/* ---- أدوات على المقطع ---- */
 async function analyse(c){const b=await bufferFor(c);if(!b)return null;const sr=b.sampleRate,a=Math.floor((c.rev?b.duration-c.in-c.dur*c.speed:c.in)*sr),z=Math.min(b.length,Math.floor(a+c.dur*c.speed*sr));return{b,sr,a:Math.max(0,a),z}}
 async function normalizeClip(list){S.commit();let n=0;for(const{c}of list){if(c.type!='media')continue;const x=await analyse(c);if(!x)continue;let p=0;for(let ch=0;ch<x.b.numberOfChannels;ch++){const d=x.b.getChannelData(ch);for(let i=x.a;i<x.z;i++)p=Math.max(p,Math.abs(d[i]))}if(p>0){c.gain=clamp(db(-1)/p,0,8);n++}}
  S.changed();toast(n?L('اتظبط أعلى صوت على -1 dB','Peak normalized to -1 dB'):L('مفيش صوت في المحدد.','No audio in selection.'))}

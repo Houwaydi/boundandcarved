@@ -1,1 +1,0 @@
-Tauri v2 Windows desktop wrapper for the existing BoundAndCarved V4 web app.
